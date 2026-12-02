@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="392" viewBox="0 0 900 392" role="img" aria-label="supercomputer: provider-agnostic remote compute orchestrator with a warm pool, bin-packed vCPUs and memory, and formally proven rules">
+<defs>
+  <linearGradient id="hero-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#f7f9fc"/>
+  </linearGradient>
+  <pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+    <circle cx="10" cy="10" r="0.9" fill="#cbd5e1" opacity="0.55"/>
+  </pattern>
+  <radialGradient id="hero-aura" cx="50.0%" cy="63.8%" r="46.7%">
+    <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="hero-glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="hero-glow-sm" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="1.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="hero-frame"><rect x="0.5" y="0.5" width="899" height="391" rx="16"/></clipPath>
+  
+</defs>
+<style>
+.d{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Helvetica,Arial,sans-serif}
+.t{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Helvetica,Arial,sans-serif}
+.m{font-family:ui-monospace,'SFMono-Regular','SF Mono',Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
+.ink{fill:#0b1220} .t2{fill:#334155} .mu{fill:#64748b} .su{fill:#94a3b8}
+.ac{fill:#2563eb} .ok{fill:#059669} .wn{fill:#d97706} .er{fill:#dc2626} .vi{fill:#7c3aed}
+@keyframes beacon{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes sonar{0%{transform:scale(1);opacity:.7}70%{transform:scale(2.8);opacity:0}100%{transform:scale(2.8);opacity:0}}
+@keyframes slotPulse{0%,100%{opacity:.95}55%{opacity:.95}64%{opacity:.18}76%{opacity:.18}84%{opacity:.95}}
+@keyframes resumeStroke{0%,30%{stroke:#fde68a}45%,82%{stroke:#2563eb}95%,100%{stroke:#fde68a}}
+@keyframes resumeDot{0%,30%{fill:#d97706}45%,82%{fill:#2563eb}95%,100%{fill:#d97706}}
+@keyframes resumeBars{0%,36%{opacity:.18}48%,80%{opacity:.95}92%,100%{opacity:.18}}
+@keyframes resumeWarmLbl{0%,34%{opacity:1}42%,86%{opacity:0}94%,100%{opacity:1}}
+@keyframes resumeLiveLbl{0%,38%{opacity:0}46%,82%{opacity:1}90%,100%{opacity:0}}
+@keyframes warmBreathe{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes finishSlot{0%,68%{fill:#2563eb}76%,92%{fill:#059669}100%{fill:#2563eb}}
+.beacon{animation:beacon 2.4s ease-in-out infinite}
+.sonar{transform-origin:44px 40px;animation:sonar 2.4s cubic-bezier(.16,1,.3,1) infinite}
+.warm-dot{animation:warmBreathe 3.2s ease-in-out infinite}
+.res-box{animation:resumeStroke 7.5s ease-in-out infinite}
+.res-dot{animation:resumeDot 7.5s ease-in-out infinite}
+.res-bars{animation:resumeBars 7.5s ease-in-out infinite}
+.res-wlbl{animation:resumeWarmLbl 7.5s ease-in-out infinite}
+.res-llbl{animation:resumeLiveLbl 7.5s ease-in-out infinite}
+.fin-bar{animation:finishSlot 5.6s ease-in-out infinite}
+.hs0{animation:slotPulse 6.04s -1.97s ease-in-out infinite}
+.hs1{animation:slotPulse 7.15s -2.95s ease-in-out infinite}
+.hs2{animation:slotPulse 4.17s -2.32s ease-in-out infinite}
+.hs3{animation:slotPulse 4.60s -2.75s ease-in-out infinite}
+.hs4{animation:slotPulse 7.21s -2.08s ease-in-out infinite}
+.hs5{animation:slotPulse 4.50s -3.88s ease-in-out infinite}
+.hs6{animation:slotPulse 6.68s -1.35s ease-in-out infinite}
+.hs7{animation:slotPulse 4.27s -2.20s ease-in-out infinite}
+.hs8{animation:slotPulse 6.42s -2.69s ease-in-out infinite}
+.hs9{animation:slotPulse 3.42s -2.07s ease-in-out infinite}
+.hs10{animation:slotPulse 7.08s -0.23s ease-in-out infinite}
+.hs11{animation:slotPulse 6.01s -0.14s ease-in-out infinite}
+.hs12{animation:slotPulse 4.57s -0.27s ease-in-out infinite}
+.hs13{animation:slotPulse 4.22s -3.45s ease-in-out infinite}
+.hs14{animation:slotPulse 5.73s -0.12s ease-in-out infinite}
+.hs15{animation:slotPulse 4.16s -3.71s ease-in-out infinite}
+.hs16{animation:slotPulse 6.65s -3.78s ease-in-out infinite}
+.hs17{animation:slotPulse 5.64s -0.90s ease-in-out infinite}
+.hs18{animation:slotPulse 4.65s -1.29s ease-in-out infinite}
+.hs19{animation:slotPulse 3.73s -2.90s ease-in-out infinite}
+.hs20{animation:slotPulse 7.55s -1.90s ease-in-out infinite}
+.hs21{animation:slotPulse 3.89s -0.07s ease-in-out infinite}
+.hs22{animation:slotPulse 4.99s -2.12s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  .smil-only{display:none!important}
+}
+</style>
+<g clip-path="url(#hero-frame)">
+  <rect x="0" y="0" width="900" height="392" fill="url(#hero-bg)"/>
+  <rect x="0" y="0" width="900" height="392" fill="url(#hero-dots)"/>
+  <rect x="0" y="0" width="900" height="392" fill="url(#hero-aura)"/>
+  
+<!-- Top Eyebrow & Badges -->
+<g>
+  <circle class="sonar" cx="44" cy="40" r="4" fill="none" stroke="#2563eb" stroke-width="1.2" opacity="0"/>
+  <circle class="beacon" cx="44" cy="40" r="4" fill="#2563eb"/>
+  <text class="m mu" x="58" y="44" font-size="11.5" font-weight="500" letter-spacing=".08em">REMOTE COMPUTE · WARM POOL · FORMALLY PROVEN</text>
+  <g class="">
+  <rect x="634.5" y="28.5" width="113" height="23" rx="12" fill="#ffffff" stroke="#dde4ef"/>
+  
+  <text class="m" x="691.0" y="43.3" font-size="9.8" font-weight="500" fill="#64748b" text-anchor="middle" letter-spacing=".04em">NO CONTROLLER</text>
+</g>
+  <g class="">
+  <rect x="756.5" y="28.5" width="107" height="23" rx="12" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <circle class="" cx="774.1" cy="40" r="2.8" fill="#059669"/>
+  <text class="m" x="782.1" y="43.3" font-size="9.8" font-weight="500" fill="#059669" text-anchor="start" letter-spacing=".04em">LAPTOP-SAFE</text>
+</g>
+</g>
+
+<!-- Display Wordmark & Subtitle -->
+<g>
+  <text class="d ink" x="38" y="106" font-size="54" font-weight="700" letter-spacing="-.03em">supercomputer</text>
+  <text class="t t2" x="40" y="138" font-size="16.5">Run any repo's jobs on remote boxes — from a laptop that may close at any moment.</text>
+  <text class="t mu" x="40" y="161" font-size="15">Bin-packed vCPUs &amp; memory, warm-pool resumes, detached runs, and proven rules that execute.</text>
+</g>
+
+<!-- Right Summary Telemetry Chip -->
+<g>
+  <rect x="668" y="68" width="196" height="44" rx="10" fill="#ffffff" stroke="#dde4ef"/>
+  <text class="m su" x="682" y="85" font-size="9.5" letter-spacing=".06em">RULE ENGINE</text>
+  <text class="m ok" x="850" y="85" font-size="9.5" text-anchor="end" font-weight="600">39 LAWS ✓</text>
+  <text class="m ink" x="682" y="102" font-size="11.5" font-weight="500">8 active · 1 warm</text>
+  <circle cx="847" cy="98" r="3" fill="#2563eb"/>
+</g>
+
+<!-- Fleet Container -->
+<rect x="36" y="184" width="828" height="190" rx="12" fill="#f3f6fb" stroke="#dde4ef"/>
+<text class="m mu" x="52" y="207" font-size="10.5" font-weight="600" letter-spacing=".07em">REMOTE FLEET · BIN-PACKED BY vCPU &amp; MEMORY</text>
+
+<!-- Dispatch / Fetch Micro Bus -->
+<circle cx="426" cy="201" r="2" fill="#2563eb" opacity="0.65"/>
+<circle cx="666" cy="201" r="2" fill="#2563eb" opacity="0.65"/>
+<line x1="426" y1="201" x2="666" y2="201" stroke="#c2cddf" stroke-width="1"/>
+<circle cx="426" cy="208" r="2" fill="#059669" opacity="0.65"/>
+<circle cx="666" cy="208" r="2" fill="#059669" opacity="0.65"/>
+<line x1="426" y1="208" x2="666" y2="208" stroke="#c2cddf" stroke-width="1" stroke-dasharray="3 3"/>
+<circle class="smil-only" r="2.6" fill="#2563eb" filter="url(#hero-glow-sm)"><animateMotion path="M 426 201 L 666 201" dur="3s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="2.6" fill="#2563eb" filter="url(#hero-glow-sm)"><animateMotion path="M 426 201 L 666 201" dur="3s" begin="-1.50s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="2.6" fill="#059669" filter="url(#hero-glow-sm)"><animateMotion path="M 666 208 L 426 208" dur="3.4s" begin="-1.10s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="2.6" fill="#059669" filter="url(#hero-glow-sm)"><animateMotion path="M 666 208 L 426 208" dur="3.4s" begin="-2.80s" repeatCount="indefinite" calcMode="linear"/></circle>
+<text class="m su" x="850" y="207" font-size="10" text-anchor="end" letter-spacing=".05em">DETACHED · sha256 ✓</text>
+
+<!-- Fleet Cards -->
+<g>
+<rect x="50.5" y="222.5" width="151" height="59" rx="9" fill="#ffffff" stroke="#dde4ef"/>
+<circle cx="63" cy="236.5" r="3" fill="#059669"/>
+<text class="m ink" x="72" y="240" font-size="10" font-weight="500">box-01</text>
+<text class="m mu" x="192" y="240" font-size="9" text-anchor="end">8c · 16g</text>
+<text class="m su" x="60" y="258.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="82" y="251" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs0" x="83" y="252" width="35" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs1" x="121" y="252" width="29" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs2" x="153" y="252" width="24" height="6" rx="2" fill="#2563eb"/>
+<text class="m su" x="60" y="271.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="82" y="264" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs3" x="83" y="265" width="48" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs4" x="134" y="265" width="37" height="6" rx="2" fill="#2563eb"/>
+</g>
+<g>
+<rect x="212.5" y="222.5" width="151" height="59" rx="9" fill="#ffffff" stroke="#dde4ef"/>
+<circle cx="225" cy="236.5" r="3" fill="#059669"/>
+<text class="m ink" x="234" y="240" font-size="10" font-weight="500">box-02</text>
+<text class="m mu" x="354" y="240" font-size="9" text-anchor="end">8c · 16g</text>
+<text class="m su" x="222" y="258.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="244" y="251" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs5" x="245" y="252" width="22" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs6" x="270" y="252" width="26" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs7" x="299" y="252" width="22" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs8" x="324" y="252" width="18" height="6" rx="2" fill="#2563eb"/>
+<text class="m su" x="222" y="271.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="244" y="264" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs9" x="245" y="265" width="31" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs10" x="279" y="265" width="39" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs11" x="321" y="265" width="20" height="6" rx="2" fill="#2563eb"/>
+</g>
+<g>
+<rect x="374.5" y="222.5" width="151" height="59" rx="9" fill="#ffffff" stroke="#dde4ef"/>
+<circle cx="387" cy="236.5" r="3" fill="#059669"/>
+<text class="m ink" x="396" y="240" font-size="10" font-weight="500">box-03</text>
+<text class="m mu" x="516" y="240" font-size="9" text-anchor="end">16c · 32g</text>
+<text class="m su" x="384" y="258.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="406" y="251" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs12" x="407" y="252" width="54" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs13" x="464" y="252" width="37" height="6" rx="2" fill="#2563eb"/>
+<text class="m su" x="384" y="271.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="406" y="264" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs14" x="407" y="265" width="42" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs15" x="452" y="265" width="46" height="6" rx="2" fill="#2563eb"/>
+</g>
+<g>
+<rect x="536.5" y="222.5" width="151" height="59" rx="9" fill="#f5f3ff" stroke="#ddd6fe"/>
+<circle cx="549" cy="236.5" r="3" fill="#7c3aed"/>
+<text class="m ink" x="558" y="240" font-size="10" font-weight="500">box-04</text>
+<text class="m vi" x="678" y="240" font-size="9" text-anchor="end">GPU · A100</text>
+<text class="m su" x="546" y="258.5" font-size="7.8" letter-spacing=".03em">GPU</text>
+<rect x="568" y="251" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect x="569" y="252" width="93" height="6" rx="2" fill="#7c3aed" opacity="0.9"/>
+<text class="m su" x="546" y="271.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="568" y="264" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect x="569" y="265" width="78" height="6" rx="2" fill="#7c3aed" opacity="0.9"/>
+</g>
+<g>
+<rect class="res-box" x="698.5" y="222.5" width="151" height="59" rx="9" fill="#ffffff" stroke="#fde68a" stroke-width="1.2"/>
+<circle class="res-dot" cx="711" cy="236.5" r="3" fill="#d97706"/>
+<text class="m ink" x="720" y="240" font-size="10" font-weight="500">box-05</text>
+<text class="m wn res-wlbl" x="840" y="240" font-size="8.8" text-anchor="end" letter-spacing=".03em">RESUMING</text>
+<text class="m ac res-llbl" x="840" y="240" font-size="8.8" text-anchor="end" letter-spacing=".03em" opacity="0">LIVE · 2s</text>
+<text class="m su" x="708" y="258.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="730" y="251" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="res-bars" x="731" y="252" width="44" height="6" rx="2" fill="#2563eb"/>
+<rect class="res-bars" x="778" y="252" width="35" height="6" rx="2" fill="#2563eb"/>
+<text class="m su" x="708" y="271.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="730" y="264" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="res-bars" x="731" y="265" width="58" height="6" rx="2" fill="#2563eb"/>
+<rect class="res-bars" x="792" y="265" width="25" height="6" rx="2" fill="#2563eb"/>
+</g>
+<g>
+<rect x="50.5" y="292.5" width="151" height="59" rx="9" fill="#ffffff" stroke="#dde4ef"/>
+<circle cx="63" cy="306.5" r="3" fill="#059669"/>
+<text class="m ink" x="72" y="310" font-size="10" font-weight="500">box-06</text>
+<text class="m mu" x="192" y="310" font-size="9" text-anchor="end">4c · 8g</text>
+<text class="m su" x="60" y="328.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="82" y="321" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs16" x="83" y="322" width="46" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs17" x="132" y="322" width="40" height="6" rx="2" fill="#2563eb"/>
+<text class="m su" x="60" y="341.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="82" y="334" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs18" x="83" y="335" width="35" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs19" x="121" y="335" width="48" height="6" rx="2" fill="#2563eb"/>
+</g>
+<g>
+<rect x="212.5" y="292.5" width="151" height="59" rx="9" fill="#f5f3ff" stroke="#ddd6fe"/>
+<circle cx="225" cy="306.5" r="3" fill="#7c3aed"/>
+<text class="m ink" x="234" y="310" font-size="10" font-weight="500">box-07</text>
+<text class="m vi" x="354" y="310" font-size="9" text-anchor="end">TIMING · 1×</text>
+<text class="m su" x="222" y="328.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="244" y="321" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect x="245" y="322" width="98" height="6" rx="2" fill="#7c3aed" opacity="0.9"/>
+<text class="m su" x="222" y="341.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="244" y="334" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect x="245" y="335" width="68" height="6" rx="2" fill="#7c3aed" opacity="0.9"/>
+</g>
+<g>
+<rect x="374.5" y="292.5" width="151" height="59" rx="9" fill="#ffffff" stroke="#dde4ef"/>
+<circle cx="387" cy="306.5" r="3" fill="#059669"/>
+<text class="m ink" x="396" y="310" font-size="10" font-weight="500">box-08</text>
+<text class="m mu" x="516" y="310" font-size="9" text-anchor="end">8c · 16g</text>
+<text class="m su" x="384" y="328.5" font-size="7.8" letter-spacing=".03em">CPU</text>
+<rect x="406" y="321" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs20" x="407" y="322" width="33" height="6" rx="2" fill="#2563eb"/>
+<rect class="fin-bar" x="443" y="322" width="56" height="6" rx="2" fill="#2563eb"/>
+<text class="m su" x="384" y="341.5" font-size="7.8" letter-spacing=".03em">MEM</text>
+<rect x="406" y="334" width="110" height="8" rx="2.5" fill="#f3f6fb"/>
+<rect class="hs21" x="407" y="335" width="50" height="6" rx="2" fill="#2563eb"/>
+<rect class="hs22" x="460" y="335" width="35" height="6" rx="2" fill="#2563eb"/>
+</g>
+<g>
+  <rect x="536.5" y="292.5" width="151" height="59" rx="9" fill="#fffbeb" stroke="#fde68a"/>
+  <circle class="warm-dot" cx="549" cy="306.5" r="3" fill="#d97706"/>
+  <text class="m ink" x="558" y="310" font-size="10" font-weight="500">box-09</text>
+  <text class="m wn" x="678" y="310" font-size="9.2" text-anchor="end">8c · 16g</text>
+  <rect x="546" y="321" width="132" height="19" rx="5" fill="#ffffff" stroke="#fde68a" stroke-opacity="0.7"/>
+  <text class="m wn" x="612" y="334" font-size="9" text-anchor="middle" letter-spacing=".04em">PAUSED · DISK ONLY</text>
+</g>
+<g>
+  <rect x="698.5" y="292.5" width="151" height="59" rx="9" fill="none" stroke="#c2cddf" stroke-dasharray="4 4"/>
+  <text class="m su" x="709" y="310" font-size="10">box-10</text>
+  <text class="m su" x="839" y="310" font-size="9.2" text-anchor="end">SLOT · CAP</text>
+  <text class="m su" x="774" y="334" font-size="9.2" text-anchor="middle" letter-spacing=".04em">AUTO-REAP · 30m</text>
+</g>
+
+<!-- Bottom Legend -->
+<g font-size="10" class="m mu">
+  <circle cx="56" cy="360" r="3.2" fill="#2563eb"/><text x="65" y="363.5">active packing</text>
+  <circle cx="176" cy="360" r="3.2" fill="#7c3aed"/><text x="185" y="363.5">GPU / --timing</text>
+  <circle cx="298" cy="360" r="3.2" fill="#d97706"/><text x="307" y="363.5">warm pool (paused)</text>
+  <circle cx="446" cy="360" r="3.2" fill="none" stroke="#c2cddf" stroke-dasharray="2 2"/><text x="455" y="363.5">auto-reaped slot</text>
+  <text class="su" x="848" y="363.5" text-anchor="end">every act gated by the compiled rule</text>
+</g>
+
+</g>
+<rect x="0.5" y="0.5" width="899" height="391" rx="16" fill="none" stroke="#dde4ef"/>
+</svg>

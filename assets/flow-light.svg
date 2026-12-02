@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="424" viewBox="0 0 900 424" role="img" aria-label="How a batch runs: repo tree and jobs go through the proven batch rule to detached remote boxes backed by a warm pool, returning sha256-verified results even if your laptop closes">
+<defs>
+  <linearGradient id="flow-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="100%" stop-color="#f7f9fc"/>
+  </linearGradient>
+  <pattern id="flow-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+    <circle cx="10" cy="10" r="0.9" fill="#cbd5e1" opacity="0.55"/>
+  </pattern>
+  <radialGradient id="flow-aura" cx="52.8%" cy="34.2%" r="40.0%">
+    <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="flow-glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="flow-glow-sm" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="1.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="flow-frame"><rect x="0.5" y="0.5" width="899" height="423" rx="16"/></clipPath>
+  
+  <marker id="arr-ac" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arr-ok" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arr-wn" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#d97706" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arr-mu" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#c2cddf" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+<style>
+.d{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Helvetica,Arial,sans-serif}
+.t{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Helvetica,Arial,sans-serif}
+.m{font-family:ui-monospace,'SFMono-Regular','SF Mono',Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
+.ink{fill:#0b1220} .t2{fill:#334155} .mu{fill:#64748b} .su{fill:#94a3b8}
+.ac{fill:#2563eb} .ok{fill:#059669} .wn{fill:#d97706} .er{fill:#dc2626} .vi{fill:#7c3aed}
+@keyframes gatePulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes barAct{0%,100%{opacity:.95}60%{opacity:.95}70%{opacity:.22}82%{opacity:.22}90%{opacity:.95}}
+@keyframes warmWake{0%,45%{stroke:#fde68a;fill:#ffffff}58%,86%{stroke:#2563eb;fill:#eff5ff}96%,100%{stroke:#fde68a;fill:#ffffff}}
+@keyframes sleepPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.gate-dot{animation:gatePulse 2.2s ease-in-out infinite}
+.warm-wake{animation:warmWake 6.5s ease-in-out infinite}
+.sleep-dot{animation:sleepPulse 3.0s ease-in-out infinite}
+.fb0_0{animation:barAct 4.79s -1.85s ease-in-out infinite}
+.fb0_1{animation:barAct 5.13s -2.07s ease-in-out infinite}
+.fb0_2{animation:barAct 5.98s -1.88s ease-in-out infinite}
+.fb1_0{animation:barAct 3.28s -1.86s ease-in-out infinite}
+.fb1_1{animation:barAct 5.13s -1.58s ease-in-out infinite}
+.fb1_2{animation:barAct 4.68s -2.95s ease-in-out infinite}
+.fb2_0{animation:barAct 4.47s -2.35s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  .smil-only{display:none!important}
+}
+</style>
+<g clip-path="url(#flow-frame)">
+  <rect x="0" y="0" width="900" height="424" fill="url(#flow-bg)"/>
+  <rect x="0" y="0" width="900" height="424" fill="url(#flow-dots)"/>
+  <rect x="0" y="0" width="900" height="424" fill="url(#flow-aura)"/>
+  
+<!-- Top Header -->
+<text class="m mu" x="28" y="34" font-size="10.5" font-weight="600" letter-spacing=".07em">ARCHITECTURE · NO CONTROLLER · DETACHED EXECUTION</text>
+<text class="m su" x="872" y="34" font-size="10" text-anchor="end" letter-spacing=".05em">ZERO PROVIDER LOCK-IN</text>
+
+<!-- Conduits -->
+<path d="M 130 150 L 130 178" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-ac)"/>
+<path d="M 232 206 C 280 206 280 122 326 122" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-ac)"/>
+<path d="M 326 184 C 280 184 280 344 232 344" fill="none" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-ok)"/>
+<path d="M 438 256 L 438 224" fill="none" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-wn)"/>
+<path d="M 514 224 L 514 256" fill="none" stroke="#c2cddf" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-mu)"/>
+<path d="M 624 106 L 664 106" fill="none" stroke="#c2cddf" stroke-width="1.4" stroke-dasharray="3 3"/>
+<path d="M 624 176 C 644 176 644 202 664 202" fill="none" stroke="#fecaca" stroke-width="1.4" stroke-dasharray="3 3"/>
+<path d="M 664 232 C 644 232 644 202 624 202" fill="none" stroke="#2563eb" stroke-width="1.4" marker-end="url(#arr-ac)"/>
+<path d="M 624 338 L 664 338" fill="none" stroke="#c2cddf" stroke-width="1.4" stroke-dasharray="3 3"/>
+
+<!-- Conduit Labels -->
+<rect x="239" y="138" width="80" height="18" rx="4" fill="#ffffff" opacity="0.94"/>
+<text class="m ac" x="279" y="150.5" font-size="9" text-anchor="middle" font-weight="500">setsid launch</text>
+
+<rect x="239" y="262" width="80" height="18" rx="4" fill="#ffffff" opacity="0.94"/>
+<text class="m ok" x="279" y="274.5" font-size="9" text-anchor="middle" font-weight="500">sha256 fetch</text>
+
+<text class="m wn" x="430" y="244" font-size="9.2" text-anchor="end">resume</text>
+<text class="m mu" x="522" y="244" font-size="9.2">pause</text>
+
+<!-- COLUMN 1: Client (Ephemeral) -->
+<g>
+  <rect x="28.5" y="58.5" width="203" height="91" rx="11" fill="#ffffff" stroke="#dde4ef"/>
+  <text class="d ink" x="44" y="83" font-size="15" font-weight="600">repo + jobs.json</text>
+  <text class="m mu" x="44" y="105" font-size="10">git tree → sha256 tarball</text>
+  <text class="m mu" x="44" y="122" font-size="10">pushed once per box</text>
+  <text class="m su" x="44" y="138" font-size="9.5">named images · build caches</text>
+</g>
+
+<g>
+  <rect x="28.5" y="178.5" width="203" height="108" rx="11" fill="#eff5ff" stroke="#2563eb" stroke-width="1.5"/>
+  <circle class="gate-dot" cx="216" cy="196" r="3.4" fill="#2563eb"/>
+  <text class="d ink" x="44" y="203" font-size="15" font-weight="650">Proven Batch Rule</text>
+  <text class="m t2" x="44" y="225" font-size="10">compiled state machine</text>
+  <text class="m t2" x="44" y="242" font-size="10">gates every op before I/O</text>
+  <rect x="44" y="255" width="172" height="20" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+  <text class="m ac" x="130" y="268.5" font-size="9.2" text-anchor="middle" font-weight="500">accepted log → batch.json</text>
+</g>
+
+<g>
+  <rect x="28.5" y="312.5" width="203" height="82" rx="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.3"/>
+  <text class="d ink" x="44" y="337" font-size="14.5" font-weight="600">Verified Results</text>
+  <text class="m ok" x="217" y="337" font-size="9.5" text-anchor="end" font-weight="600">✓ sha256</text>
+  <text class="m t2" x="44" y="358" font-size="10">&lt;out&gt;/summary.tsv</text>
+  <text class="m mu" x="44" y="375" font-size="10">&lt;name&gt;.log · &lt;name&gt;.files/</text>
+</g>
+
+<!-- COLUMN 2: Remote Compute Fleet -->
+<g>
+  <rect x="326.5" y="58.5" width="297" height="165" rx="12" fill="#f3f6fb" stroke="#2563eb" stroke-width="1.4"/>
+  <text class="d ink" x="342" y="82" font-size="14.8" font-weight="650">Active Remote Boxes</text>
+  <g class="">
+  <rect x="550.5" y="68.5" width="57" height="17" rx="9" fill="#eff5ff" stroke="#bfdbfe"/>
+  
+  <text class="m" x="579.0" y="80.0" font-size="8.8" font-weight="500" fill="#2563eb" text-anchor="middle" letter-spacing=".04em">setsid</text>
+</g>
+  <text class="m mu" x="342" y="99" font-size="9.5">packed by vCPU &amp; RAM · outputs stay on box</text>
+  <g>
+  <rect x="342" y="110" width="266" height="28" rx="6" fill="#ffffff" stroke="#dde4ef"/>
+  <circle cx="354" cy="124" r="2.8" fill="#059669"/>
+  <text class="m ink" x="363" y="127.5" font-size="10" font-weight="500">box-a</text>
+  <text class="m su" x="404" y="127.5" font-size="9">8c · 16g</text>
+  <rect x="470" y="117" width="128" height="14" rx="3.5" fill="#f3f6fb"/>
+  <rect class="fb0_0" x="472" y="119" width="48" height="10" rx="2.5" fill="#2563eb"/><rect class="fb0_1" x="525" y="119" width="36" height="10" rx="2.5" fill="#2563eb"/><rect class="fb0_2" x="566" y="119" width="26" height="10" rx="2.5" fill="#2563eb"/>
+</g>
+<g>
+  <rect x="342" y="145" width="266" height="28" rx="6" fill="#ffffff" stroke="#dde4ef"/>
+  <circle cx="354" cy="159" r="2.8" fill="#059669"/>
+  <text class="m ink" x="363" y="162.5" font-size="10" font-weight="500">box-b</text>
+  <text class="m su" x="404" y="162.5" font-size="9">8c · 16g</text>
+  <rect x="470" y="152" width="128" height="14" rx="3.5" fill="#f3f6fb"/>
+  <rect class="fb1_0" x="472" y="154" width="34" height="10" rx="2.5" fill="#2563eb"/><rect class="fb1_1" x="511" y="154" width="44" height="10" rx="2.5" fill="#2563eb"/><rect class="fb1_2" x="560" y="154" width="30" height="10" rx="2.5" fill="#2563eb"/>
+</g>
+<g>
+  <rect x="342" y="180" width="266" height="28" rx="6" fill="#ffffff" stroke="#dde4ef"/>
+  <circle cx="354" cy="194" r="2.8" fill="#059669"/>
+  <text class="m ink" x="363" y="197.5" font-size="10" font-weight="500">box-c</text>
+  <text class="m su" x="404" y="197.5" font-size="9">GPU · 1 job</text>
+  <rect x="470" y="187" width="128" height="14" rx="3.5" fill="#f3f6fb"/>
+  <rect class="fb2_0" x="472" y="189" width="108" height="10" rx="2.5" fill="#7c3aed"/>
+</g>
+</g>
+
+<g>
+  <rect x="326.5" y="256.5" width="297" height="138" rx="12" fill="#f3f6fb" stroke="#dde4ef"/>
+  <text class="d ink" x="342" y="280" font-size="14.8" font-weight="600">Warm Pool &amp; Reaper</text>
+  <text class="m wn" x="608" y="280" font-size="9" text-anchor="end" font-weight="600" letter-spacing=".04em">DISK ONLY</text>
+  <text class="m mu" x="342" y="297" font-size="9.5">resumes in seconds before creating a fresh box</text>
+  <g>
+  <rect class="warm-wake" x="342" y="308" width="84" height="32" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <circle cx="354" cy="324" r="2.6" fill="#2563eb"/>
+  <text class="m ac" x="363" y="327.5" font-size="9.5" font-weight="500">waking</text>
+</g>
+<g>
+  <rect x="433" y="308" width="84" height="32" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <circle cx="445" cy="324" r="2.6" fill="#d97706"/>
+  <text class="m wn" x="454" y="327.5" font-size="9.5" font-weight="500">paused</text>
+</g>
+<g>
+  <rect x="524" y="308" width="84" height="32" rx="6" fill="#ffffff" stroke="#fde68a"/>
+  <circle cx="536" cy="324" r="2.6" fill="#d97706"/>
+  <text class="m wn" x="545" y="327.5" font-size="9.5" font-weight="500">paused</text>
+</g>
+  <text class="m su" x="342" y="360" font-size="9.3">auto-reap past keep (30m) · hold-keep (6h)</text>
+  <text class="m su" x="342" y="376" font-size="9.3">24h server backstop · box lifetime guard</text>
+</g>
+
+<!-- COLUMN 3: Resilience & Durability -->
+<g>
+  <rect x="664.5" y="58.5" width="207" height="98" rx="11" fill="#ffffff" stroke="#dde4ef"/>
+  <circle class="sleep-dot" cx="856" cy="76" r="3" fill="#d97706"/>
+  <text class="d ink" x="680" y="82" font-size="14.5" font-weight="600">Laptop Closes?</text>
+  <text class="m mu" x="680" y="103" font-size="9.5">jobs keep running on boxes</text>
+  <text class="m mu" x="680" y="119" font-size="9.5">boxes pause when idle</text>
+  <text class="m ac" x="680" y="138" font-size="9.5" font-weight="500">batch fetch &lt;out&gt; resumes</text>
+</g>
+
+<g>
+  <rect x="664.5" y="174.5" width="207" height="100" rx="11" fill="#ffffff" stroke="#dde4ef"/>
+  <text class="d ink" x="680" y="198" font-size="14.5" font-weight="600">Lost Box → Retry</text>
+  <text class="m mu" x="680" y="219" font-size="9.5">lost attempt requeues safely</text>
+  <text class="m mu" x="680" y="235" font-size="9.5">nonzero exit = data (no retry)</text>
+  <text class="m su" x="680" y="254" font-size="9.3">--strict-once: at most 1 try</text>
+</g>
+
+<g>
+  <rect x="664.5" y="292.5" width="207" height="102" rx="11" fill="#ffffff" stroke="#dde4ef"/>
+  <text class="d ink" x="680" y="316" font-size="14.5" font-weight="600">Transport Resilience</text>
+  <text class="m mu" x="680" y="337" font-size="9.5">rate limits &amp; 5xx waited out</text>
+  <text class="m mu" x="680" y="353" font-size="9.5">idempotent create &amp; launch</text>
+  <text class="m ok" x="680" y="372" font-size="9.5" font-weight="500">never costs a job attempt</text>
+</g>
+
+<!-- Animated SMIL Data Packets -->
+<circle class="smil-only" r="3.1" fill="#2563eb" filter="url(#flow-glow-sm)"><animateMotion path="M 130 150 L 130 178" dur="2.2s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3.4" fill="#2563eb" filter="url(#flow-glow)"><animateMotion path="M 232 206 C 280 206 280 122 326 122" dur="2.8s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3.4" fill="#2563eb" filter="url(#flow-glow)"><animateMotion path="M 232 206 C 280 206 280 122 326 122" dur="2.8s" begin="-0.93s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3.4" fill="#2563eb" filter="url(#flow-glow)"><animateMotion path="M 232 206 C 280 206 280 122 326 122" dur="2.8s" begin="-1.87s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3.4" fill="#059669" filter="url(#flow-glow)"><animateMotion path="M 326 184 C 280 184 280 344 232 344" dur="3.2s" begin="-0.90s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3.4" fill="#059669" filter="url(#flow-glow)"><animateMotion path="M 326 184 C 280 184 280 344 232 344" dur="3.2s" begin="-1.97s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3.4" fill="#059669" filter="url(#flow-glow)"><animateMotion path="M 326 184 C 280 184 280 344 232 344" dur="3.2s" begin="-3.03s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3" fill="#d97706" filter="url(#flow-glow-sm)"><animateMotion path="M 438 256 L 438 224" dur="3.2s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="2.6" fill="#64748b"><animateMotion path="M 514 224 L 514 256" dur="4.4s" begin="-1.80s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3" fill="#dc2626"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.12;.45;.55;1" dur="6.4s" begin="-2.00s" repeatCount="indefinite"/><animateMotion path="M 624 176 C 644 176 644 202 664 202" dur="6.4s" begin="-2.00s" repeatCount="indefinite" calcMode="linear"/></circle>
+<circle class="smil-only" r="3" fill="#2563eb" filter="url(#flow-glow-sm)"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.48;.58;.92;1" dur="6.4s" begin="-2.00s" repeatCount="indefinite"/><animateMotion path="M 664 232 C 644 232 644 202 624 202" dur="6.4s" begin="-2.00s" repeatCount="indefinite" calcMode="linear"/></circle>
+
+</g>
+<rect x="0.5" y="0.5" width="899" height="423" rx="16" fill="none" stroke="#dde4ef"/>
+</svg>

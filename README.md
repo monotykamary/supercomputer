@@ -1,4 +1,15 @@
-# supercomputer
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img alt="supercomputer: remote compute orchestrator with a warm pool, bin-packed vCPUs and memory, and formally proven rules" src="assets/hero-light.svg" width="100%">
+</picture>
+</p>
+
+<p align="center">
+  <a href="#install"><img alt="TypeScript on Bun" src="https://img.shields.io/badge/TypeScript-Bun-2563eb?style=flat-square"></a>
+  <a href="#the-batch-as-a-proven-rule"><img alt="39 laws proven" src="https://img.shields.io/badge/gdp--wired-39%20laws%20proven-059669?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2563eb?style=flat-square"></a>
+</p>
 
 A repo's jobs on [instabox](https://instabox.sh) boxes, from a laptop that may close at any moment. TypeScript on
 Bun. Every decision it makes is a [gdp-wired](https://github.com/monotykamary/gdp-wired) rule, proven, and that rule
@@ -9,12 +20,26 @@ cd your-repo
 supercomputer run --jobs jobs.json --out runs/x
 ```
 
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/run-dark.svg">
+  <img alt="supercomputer run: warm box resumed, 3 jobs packed and passed with sha256-verified outputs" src="assets/run-light.svg" width="100%">
+</picture>
+</p>
+
 `supercomputer --skill` prints the agents' guide ([SKILL.md](SKILL.md)): the jobs file, results, exit codes, sizes,
 GPUs, images, caches and `supercomputer.toml`.
 
 ## How it works
 
 There is no controller. A batch is this client, its boxes, and `<out>/batch.json`:
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.svg">
+  <img alt="Architecture: repo tree and jobs go through the proven batch rule to detached remote boxes backed by a warm pool, returning sha256-verified results" src="assets/flow-light.svg" width="100%">
+</picture>
+</p>
 
 - **The tree**: what git tracks (with submodules) plus untracked files git doesn't ignore, less `[instabox] ignore`,
   sent once per box as a tarball named by its hash.
@@ -44,6 +69,13 @@ There is no controller. A batch is this client, its boxes, and `<out>/batch.json
   fetches what finished meanwhile, watches what still runs, and tries again what was lost with its box.
 
 ## The batch, as a proven rule
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/laws-dark.svg">
+  <img alt="39 laws proven from any valid state with 0 assumptions, 12 broken variants refuted by concrete runs, across 5 compiled rule modules" src="assets/laws-light.svg" width="100%">
+</picture>
+</p>
 
 `src/batch.ts` is the batch as a gdp-wired rule: its jobs and boxes as maps of records (a job queued, running,
 ended, done or lost; a box's size, load, outputs not yet fetched, its kind), and a request for every act: add a job,
@@ -88,6 +120,13 @@ bun run check   # types
 supercomputer launch --jobs jobs.json --ledger OWNER/REPO       # prints OWNER/REPO#BATCH; this machine may go
 supercomputer batch fetch --ledger OWNER/REPO#BATCH --out runs/x
 ```
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/peers-dark.svg">
+  <img alt="Controller-less peers: laptop launches and disconnects, autonomous remote peer boxes coordinate through an append-only CAS ledger with the same proven batch rule" src="assets/peers-light.svg" width="100%">
+</picture>
+</p>
 
 The batch's log lives on a branch `sc/<batch>` of a GitHub repo (`src/ledger.ts`). Every box runs `supercomputer peer`
 (`src/peer.ts`): it replays the log through the batch rule and appends what the rule accepts with GitHub's
