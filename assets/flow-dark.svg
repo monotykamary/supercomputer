@@ -1,220 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="424" viewBox="0 0 900 424" role="img" aria-label="How a batch runs: repo tree and jobs go through the proven batch rule to detached remote boxes backed by a warm pool, returning sha256-verified results even if your laptop closes">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="358" viewBox="0 0 880 358" role="img" aria-label="jobs.json and the repo tree pass through the compiled batch rule to detached remote boxes backed by a warm pool; lost boxes retry and batch fetch resumes if your laptop closes">
 <defs>
-  <linearGradient id="flow-bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#0f1623"/>
-    <stop offset="100%" stop-color="#090d14"/>
-  </linearGradient>
-  <pattern id="flow-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-    <circle cx="10" cy="10" r="0.9" fill="#1e2b3e" opacity="0.70"/>
-  </pattern>
-  <radialGradient id="flow-aura" cx="52.8%" cy="34.2%" r="40.0%">
-    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.18"/>
-    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
-  </radialGradient>
-  <filter id="flow-glow" x="-50%" y="-50%" width="200%" height="200%">
-    <feGaussianBlur stdDeviation="2.6" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <filter id="flow-glow-sm" x="-40%" y="-40%" width="180%" height="180%">
-    <feGaussianBlur stdDeviation="1.5" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <clipPath id="flow-frame"><rect x="0.5" y="0.5" width="899" height="423" rx="16"/></clipPath>
-  
-  <marker id="arr-ac" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#60a5fa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="fa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#7189f0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
-  <marker id="arr-ok" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  </marker>
-  <marker id="arr-wn" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#fbbf24" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  </marker>
-  <marker id="arr-mu" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#32435d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="fm" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#46464e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
 </defs>
 <style>
-.d{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Helvetica,Arial,sans-serif}
-.t{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Helvetica,Arial,sans-serif}
-.m{font-family:ui-monospace,'SFMono-Regular','SF Mono',Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
-.ink{fill:#f8fafc} .t2{fill:#cbd5e1} .mu{fill:#8295b0} .su{fill:#536580}
-.ac{fill:#60a5fa} .ok{fill:#34d399} .wn{fill:#fbbf24} .er{fill:#f87171} .vi{fill:#a78bfa}
-@keyframes gatePulse{0%,100%{opacity:1}50%{opacity:.45}}
-@keyframes barAct{0%,100%{opacity:.95}60%{opacity:.95}70%{opacity:.22}82%{opacity:.22}90%{opacity:.95}}
-@keyframes warmWake{0%,45%{stroke:#523b12;fill:#111827}58%,86%{stroke:#60a5fa;fill:#111f38}96%,100%{stroke:#523b12;fill:#111827}}
-@keyframes sleepPulse{0%,100%{opacity:.55}50%{opacity:1}}
-.gate-dot{animation:gatePulse 2.2s ease-in-out infinite}
-.warm-wake{animation:warmWake 6.5s ease-in-out infinite}
-.sleep-dot{animation:sleepPulse 3.0s ease-in-out infinite}
-.fb0_0{animation:barAct 4.79s -1.85s ease-in-out infinite}
-.fb0_1{animation:barAct 5.13s -2.07s ease-in-out infinite}
-.fb0_2{animation:barAct 5.98s -1.88s ease-in-out infinite}
-.fb1_0{animation:barAct 3.28s -1.86s ease-in-out infinite}
-.fb1_1{animation:barAct 5.13s -1.58s ease-in-out infinite}
-.fb1_2{animation:barAct 4.68s -2.95s ease-in-out infinite}
-.fb2_0{animation:barAct 4.47s -2.35s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){
-  *{animation:none!important;transition:none!important}
-  .smil-only{display:none!important}
-}
+.d{font-family:'Funnel Display','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.t{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.m{font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
+.ink{fill:#fefefe} .t2{fill:#c8c8d0} .mu{fill:#9a9aa4} .ac{fill:#7189f0}
+@keyframes fill{0%{opacity:0}10%{opacity:1}60%{opacity:1}72%{opacity:0}100%{opacity:0}}
+@keyframes fillDim{0%{opacity:1}32%{opacity:1}44%{opacity:0}78%{opacity:0}90%{opacity:1}100%{opacity:1}}
+.c0{animation:fillDim 2.64s -0.24s infinite}
+.c1{animation:fillDim 5.26s -1.98s infinite}
+.c2{animation:fillDim 4.37s -0.91s infinite}
+.c3{animation:fill 5.37s -0.98s infinite}
+.c4{animation:fill 5.50s -1.97s infinite}
+.c5{animation:fillDim 4.00s -1.11s infinite}
+.c6{animation:fill 3.73s -3.72s infinite}
+.c7{animation:fill 5.94s -0.73s infinite}
+.c8{animation:fillDim 3.19s -1.11s infinite}
+.c9{animation:fillDim 5.50s -0.28s infinite}
+.c10{animation:fillDim 4.70s -2.36s infinite}
+.c11{animation:fillDim 6.27s -2.37s infinite}
+.c12{animation:fill 5.74s -0.15s infinite}
+.c13{animation:fill 3.96s -1.62s infinite}
+.c14{animation:fillDim 2.93s -2.92s infinite}
+.c15{animation:fillDim 4.22s -1.78s infinite}
+.c16{animation:fillDim 5.27s -2.62s infinite}
+.c17{animation:fill 3.95s -0.53s infinite}
+.c18{animation:fill 6.07s -1.23s infinite}
+.c19{animation:fill 5.00s -1.28s infinite}
+.c20{animation:fillDim 5.20s -3.50s infinite}
+.c21{animation:fillDim 5.74s -2.49s infinite}
+.c22{animation:fillDim 3.04s -2.01s infinite}
+.c23{animation:fillDim 5.99s -3.65s infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}.smil{display:none!important}}
 </style>
-<g clip-path="url(#flow-frame)">
-  <rect x="0" y="0" width="900" height="424" fill="url(#flow-bg)"/>
-  <rect x="0" y="0" width="900" height="424" fill="url(#flow-dots)"/>
-  <rect x="0" y="0" width="900" height="424" fill="url(#flow-aura)"/>
-  
-<!-- Top Header -->
-<text class="m mu" x="28" y="34" font-size="10.5" font-weight="600" letter-spacing=".07em">ARCHITECTURE · NO CONTROLLER · DETACHED EXECUTION</text>
-<text class="m su" x="872" y="34" font-size="10" text-anchor="end" letter-spacing=".05em">ZERO PROVIDER LOCK-IN</text>
+<rect x="0.5" y="0.5" width="879" height="357" rx="14" fill="#060606" stroke="#26262a"/>
 
-<!-- Conduits -->
-<path d="M 130 150 L 130 178" fill="none" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arr-ac)"/>
-<path d="M 232 206 C 280 206 280 122 326 122" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arr-ac)"/>
-<path d="M 326 184 C 280 184 280 344 232 344" fill="none" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-ok)"/>
-<path d="M 438 256 L 438 224" fill="none" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arr-wn)"/>
-<path d="M 514 224 L 514 256" fill="none" stroke="#32435d" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#arr-mu)"/>
-<path d="M 624 106 L 664 106" fill="none" stroke="#32435d" stroke-width="1.4" stroke-dasharray="3 3"/>
-<path d="M 624 176 C 644 176 644 202 664 202" fill="none" stroke="#5e212a" stroke-width="1.4" stroke-dasharray="3 3"/>
-<path d="M 664 232 C 644 232 644 202 624 202" fill="none" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arr-ac)"/>
-<path d="M 624 338 L 664 338" fill="none" stroke="#32435d" stroke-width="1.4" stroke-dasharray="3 3"/>
+<path d="M 176 176 L 234 176" fill="none" stroke="#7189f0" stroke-width="1.5"/>
+<path d="M 418 162 C 466 162 466 86 520 86" fill="none" stroke="#7189f0" stroke-width="1.5"/>
+<path d="M 418 184 C 466 184 466 206 520 206" fill="none" stroke="#46464e" stroke-width="1.4"/>
+<path d="M 418 198 C 470 198 456 296 520 296" fill="none" stroke="#46464e" stroke-width="1.4" stroke-dasharray="4 5"/>
+<path d="M 654 170 L 654 140" fill="none" stroke="#7189f0" stroke-width="1.3" marker-end="url(#fa)"/>
+<path d="M 716 140 L 716 170" fill="none" stroke="#46464e" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#fm)"/>
+<text class="m mu" x="646" y="159" font-size="10" text-anchor="end">resume</text>
+<text class="m mu" x="724" y="159" font-size="10">pause</text>
 
-<!-- Conduit Labels -->
-<rect x="239" y="138" width="80" height="18" rx="4" fill="#0f1623" opacity="0.94"/>
-<text class="m ac" x="279" y="150.5" font-size="9" text-anchor="middle" font-weight="500">setsid launch</text>
+<rect x="32.5" y="143.5" width="143" height="65" rx="10" fill="#141416" stroke="#26262a" stroke-width="1"/><text class="d ink" x="50" y="172" font-size="17" font-weight="600">jobs.json</text><text class="m mu" x="50" y="193" font-size="11.5">repo tree by hash</text>
+<rect x="234.5" y="122.5" width="183" height="107" rx="10" fill="#141416" stroke="#26262a" stroke-width="1"/><text class="d ink" x="252" y="151" font-size="17" font-weight="600">batch rule</text><text class="m mu" x="252" y="172" font-size="11.5">proven &amp; compiled</text><text class="m mu" x="252" y="189" font-size="11.5">gates every act</text><text class="m mu" x="252" y="206" font-size="11.5">log → batch.json</text>
+<rect x="520.5" y="30.5" width="327" height="109" rx="10" fill="#101528" stroke="#7189f0" stroke-width="1.5"/><text class="d ink" x="538" y="59" font-size="17" font-weight="600">Remote boxes</text><text class="m mu" x="538" y="80" font-size="11.5">detached (setsid) · packed by vCPU &amp; RAM</text>
+<rect x="538" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="543" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c0" x="543" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="550.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c1" x="550.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="558" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c2" x="558" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="575.5" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="580.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c3" x="580.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="588" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c4" x="588" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="595.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c5" x="595.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="613" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="618" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c6" x="618" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="625.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c7" x="625.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="633" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c8" x="633" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="650.5" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="655.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c9" x="655.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="663" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c10" x="663" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="670.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c11" x="670.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="688" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="693" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c12" x="693" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="700.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c13" x="700.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="708" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c14" x="708" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="725.5" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="730.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c15" x="730.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="738" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c16" x="738" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="745.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c17" x="745.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="763" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="768" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c18" x="768" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="775.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c19" x="775.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="0"/><rect x="783" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c20" x="783" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="800.5" y="102" width="30" height="22" rx="4.5" fill="#060606" stroke="#26262a"/><rect x="805.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c21" x="805.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="813" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c22" x="813" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/><rect x="820.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#242428"/><rect class="c23" x="820.5" y="107.5" width="4.5" height="11" rx="1.2" fill="#7189f0" opacity="1"/>
+<rect x="520.5" y="170.5" width="327" height="69" rx="10" fill="#141416" stroke="#26262a" stroke-width="1"/><text class="d ink" x="538" y="199" font-size="17" font-weight="600">Warm pool</text><text class="m mu" x="538" y="220" font-size="11.5">paused on disk · wakes in secs · auto-reaps</text>
+<rect x="520.5" y="260.5" width="327" height="67" rx="10" fill="#141416" stroke="#26262a" stroke-width="1"/><text class="d ink" x="538" y="289" font-size="17" font-weight="600">Lost box → retry</text><text class="m mu" x="538" y="310" font-size="11.5">requeues lost work · nonzero exit is final</text>
 
-<rect x="239" y="262" width="80" height="18" rx="4" fill="#0f1623" opacity="0.94"/>
-<text class="m ok" x="279" y="274.5" font-size="9" text-anchor="middle" font-weight="500">sha256 fetch</text>
+<text class="m mu" x="242" y="259" font-size="11">Laptop closes mid-batch?</text>
+<text class="m mu" x="242" y="276" font-size="11">batch fetch replays batch.json</text>
 
-<text class="m wn" x="430" y="244" font-size="9.2" text-anchor="end">resume</text>
-<text class="m mu" x="522" y="244" font-size="9.2">pause</text>
+<circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.4s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M 176 176 L 234 176" dur="2.4s" begin="0.00s" repeatCount="indefinite"/></circle><circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.4s" begin="-0.80s" repeatCount="indefinite"/><animateMotion path="M 176 176 L 234 176" dur="2.4s" begin="-0.80s" repeatCount="indefinite"/></circle><circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.4s" begin="-1.60s" repeatCount="indefinite"/><animateMotion path="M 176 176 L 234 176" dur="2.4s" begin="-1.60s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.2s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M 418 162 C 466 162 466 86 520 86" dur="2.2s" begin="0.00s" repeatCount="indefinite"/></circle><circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.2s" begin="-0.55s" repeatCount="indefinite"/><animateMotion path="M 418 162 C 466 162 466 86 520 86" dur="2.2s" begin="-0.55s" repeatCount="indefinite"/></circle><circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.2s" begin="-1.10s" repeatCount="indefinite"/><animateMotion path="M 418 162 C 466 162 466 86 520 86" dur="2.2s" begin="-1.10s" repeatCount="indefinite"/></circle><circle class="smil" r="3.4" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.2s" begin="-1.65s" repeatCount="indefinite"/><animateMotion path="M 418 162 C 466 162 466 86 520 86" dur="2.2s" begin="-1.65s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="2.8" fill="#7189f0" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.8s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M 654 170 L 654 140" dur="2.8s" begin="0.00s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="2.5" fill="#9a9aa4" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="3.8s" begin="-1.40s" repeatCount="indefinite"/><animateMotion path="M 716 140 L 716 170" dur="3.8s" begin="-1.40s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="3.4" fill="#9a9aa4" opacity="0"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.06;.9;.95;1" dur="4.6s" begin="-1.00s" repeatCount="indefinite"/><animateMotion path="M 418 184 C 466 184 466 206 520 206" dur="4.6s" begin="-1.00s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="3.4" fill="#9a9aa4" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.60;.65;.95;1" dur="8.6s" begin="-5.40s" repeatCount="indefinite"/><animateMotion path="M 418 198 C 470 198 456 296 520 296" dur="8.6s" begin="-5.40s" repeatCount="indefinite"/></circle>
 
-<!-- COLUMN 1: Client (Ephemeral) -->
-<g>
-  <rect x="28.5" y="58.5" width="203" height="91" rx="11" fill="#111827" stroke="#1e2a3d"/>
-  <text class="d ink" x="44" y="83" font-size="15" font-weight="600">repo + jobs.json</text>
-  <text class="m mu" x="44" y="105" font-size="10">git tree → sha256 tarball</text>
-  <text class="m mu" x="44" y="122" font-size="10">pushed once per box</text>
-  <text class="m su" x="44" y="138" font-size="9.5">named images · build caches</text>
-</g>
-
-<g>
-  <rect x="28.5" y="178.5" width="203" height="108" rx="11" fill="#111f38" stroke="#60a5fa" stroke-width="1.5"/>
-  <circle class="gate-dot" cx="216" cy="196" r="3.4" fill="#60a5fa"/>
-  <text class="d ink" x="44" y="203" font-size="15" font-weight="650">Proven Batch Rule</text>
-  <text class="m t2" x="44" y="225" font-size="10">compiled state machine</text>
-  <text class="m t2" x="44" y="242" font-size="10">gates every op before I/O</text>
-  <rect x="44" y="255" width="172" height="20" rx="5" fill="#111827" stroke="#1e3a6e"/>
-  <text class="m ac" x="130" y="268.5" font-size="9.2" text-anchor="middle" font-weight="500">accepted log → batch.json</text>
-</g>
-
-<g>
-  <rect x="28.5" y="312.5" width="203" height="82" rx="11" fill="#0b241d" stroke="#14533e" stroke-width="1.3"/>
-  <text class="d ink" x="44" y="337" font-size="14.5" font-weight="600">Verified Results</text>
-  <text class="m ok" x="217" y="337" font-size="9.5" text-anchor="end" font-weight="600">✓ sha256</text>
-  <text class="m t2" x="44" y="358" font-size="10">&lt;out&gt;/summary.tsv</text>
-  <text class="m mu" x="44" y="375" font-size="10">&lt;name&gt;.log · &lt;name&gt;.files/</text>
-</g>
-
-<!-- COLUMN 2: Remote Compute Fleet -->
-<g>
-  <rect x="326.5" y="58.5" width="297" height="165" rx="12" fill="#0d131f" stroke="#60a5fa" stroke-width="1.4"/>
-  <text class="d ink" x="342" y="82" font-size="14.8" font-weight="650">Active Remote Boxes</text>
-  <g class="">
-  <rect x="550.5" y="68.5" width="57" height="17" rx="9" fill="#111f38" stroke="#1e3a6e"/>
-  
-  <text class="m" x="579.0" y="80.0" font-size="8.8" font-weight="500" fill="#60a5fa" text-anchor="middle" letter-spacing=".04em">setsid</text>
-</g>
-  <text class="m mu" x="342" y="99" font-size="9.5">packed by vCPU &amp; RAM · outputs stay on box</text>
-  <g>
-  <rect x="342" y="110" width="266" height="28" rx="6" fill="#111827" stroke="#1e2a3d"/>
-  <circle cx="354" cy="124" r="2.8" fill="#34d399"/>
-  <text class="m ink" x="363" y="127.5" font-size="10" font-weight="500">box-a</text>
-  <text class="m su" x="404" y="127.5" font-size="9">8c · 16g</text>
-  <rect x="470" y="117" width="128" height="14" rx="3.5" fill="#0d131f"/>
-  <rect class="fb0_0" x="472" y="119" width="48" height="10" rx="2.5" fill="#60a5fa"/><rect class="fb0_1" x="525" y="119" width="36" height="10" rx="2.5" fill="#60a5fa"/><rect class="fb0_2" x="566" y="119" width="26" height="10" rx="2.5" fill="#60a5fa"/>
-</g>
-<g>
-  <rect x="342" y="145" width="266" height="28" rx="6" fill="#111827" stroke="#1e2a3d"/>
-  <circle cx="354" cy="159" r="2.8" fill="#34d399"/>
-  <text class="m ink" x="363" y="162.5" font-size="10" font-weight="500">box-b</text>
-  <text class="m su" x="404" y="162.5" font-size="9">8c · 16g</text>
-  <rect x="470" y="152" width="128" height="14" rx="3.5" fill="#0d131f"/>
-  <rect class="fb1_0" x="472" y="154" width="34" height="10" rx="2.5" fill="#60a5fa"/><rect class="fb1_1" x="511" y="154" width="44" height="10" rx="2.5" fill="#60a5fa"/><rect class="fb1_2" x="560" y="154" width="30" height="10" rx="2.5" fill="#60a5fa"/>
-</g>
-<g>
-  <rect x="342" y="180" width="266" height="28" rx="6" fill="#111827" stroke="#1e2a3d"/>
-  <circle cx="354" cy="194" r="2.8" fill="#34d399"/>
-  <text class="m ink" x="363" y="197.5" font-size="10" font-weight="500">box-c</text>
-  <text class="m su" x="404" y="197.5" font-size="9">GPU · 1 job</text>
-  <rect x="470" y="187" width="128" height="14" rx="3.5" fill="#0d131f"/>
-  <rect class="fb2_0" x="472" y="189" width="108" height="10" rx="2.5" fill="#a78bfa"/>
-</g>
-</g>
-
-<g>
-  <rect x="326.5" y="256.5" width="297" height="138" rx="12" fill="#0d131f" stroke="#1e2a3d"/>
-  <text class="d ink" x="342" y="280" font-size="14.8" font-weight="600">Warm Pool &amp; Reaper</text>
-  <text class="m wn" x="608" y="280" font-size="9" text-anchor="end" font-weight="600" letter-spacing=".04em">DISK ONLY</text>
-  <text class="m mu" x="342" y="297" font-size="9.5">resumes in seconds before creating a fresh box</text>
-  <g>
-  <rect class="warm-wake" x="342" y="308" width="84" height="32" rx="6" fill="#111827" stroke="#523b12"/>
-  <circle cx="354" cy="324" r="2.6" fill="#60a5fa"/>
-  <text class="m ac" x="363" y="327.5" font-size="9.5" font-weight="500">waking</text>
-</g>
-<g>
-  <rect x="433" y="308" width="84" height="32" rx="6" fill="#111827" stroke="#523b12"/>
-  <circle cx="445" cy="324" r="2.6" fill="#fbbf24"/>
-  <text class="m wn" x="454" y="327.5" font-size="9.5" font-weight="500">paused</text>
-</g>
-<g>
-  <rect x="524" y="308" width="84" height="32" rx="6" fill="#111827" stroke="#523b12"/>
-  <circle cx="536" cy="324" r="2.6" fill="#fbbf24"/>
-  <text class="m wn" x="545" y="327.5" font-size="9.5" font-weight="500">paused</text>
-</g>
-  <text class="m su" x="342" y="360" font-size="9.3">auto-reap past keep (30m) · hold-keep (6h)</text>
-  <text class="m su" x="342" y="376" font-size="9.3">24h server backstop · box lifetime guard</text>
-</g>
-
-<!-- COLUMN 3: Resilience & Durability -->
-<g>
-  <rect x="664.5" y="58.5" width="207" height="98" rx="11" fill="#111827" stroke="#1e2a3d"/>
-  <circle class="sleep-dot" cx="856" cy="76" r="3" fill="#fbbf24"/>
-  <text class="d ink" x="680" y="82" font-size="14.5" font-weight="600">Laptop Closes?</text>
-  <text class="m mu" x="680" y="103" font-size="9.5">jobs keep running on boxes</text>
-  <text class="m mu" x="680" y="119" font-size="9.5">boxes pause when idle</text>
-  <text class="m ac" x="680" y="138" font-size="9.5" font-weight="500">batch fetch &lt;out&gt; resumes</text>
-</g>
-
-<g>
-  <rect x="664.5" y="174.5" width="207" height="100" rx="11" fill="#111827" stroke="#1e2a3d"/>
-  <text class="d ink" x="680" y="198" font-size="14.5" font-weight="600">Lost Box → Retry</text>
-  <text class="m mu" x="680" y="219" font-size="9.5">lost attempt requeues safely</text>
-  <text class="m mu" x="680" y="235" font-size="9.5">nonzero exit = data (no retry)</text>
-  <text class="m su" x="680" y="254" font-size="9.3">--strict-once: at most 1 try</text>
-</g>
-
-<g>
-  <rect x="664.5" y="292.5" width="207" height="102" rx="11" fill="#111827" stroke="#1e2a3d"/>
-  <text class="d ink" x="680" y="316" font-size="14.5" font-weight="600">Transport Resilience</text>
-  <text class="m mu" x="680" y="337" font-size="9.5">rate limits &amp; 5xx waited out</text>
-  <text class="m mu" x="680" y="353" font-size="9.5">idempotent create &amp; launch</text>
-  <text class="m ok" x="680" y="372" font-size="9.5" font-weight="500">never costs a job attempt</text>
-</g>
-
-<!-- Animated SMIL Data Packets -->
-<circle class="smil-only" r="3.1" fill="#60a5fa" filter="url(#flow-glow-sm)"><animateMotion path="M 130 150 L 130 178" dur="2.2s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.4" fill="#60a5fa" filter="url(#flow-glow)"><animateMotion path="M 232 206 C 280 206 280 122 326 122" dur="2.8s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.4" fill="#60a5fa" filter="url(#flow-glow)"><animateMotion path="M 232 206 C 280 206 280 122 326 122" dur="2.8s" begin="-0.93s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.4" fill="#60a5fa" filter="url(#flow-glow)"><animateMotion path="M 232 206 C 280 206 280 122 326 122" dur="2.8s" begin="-1.87s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.4" fill="#34d399" filter="url(#flow-glow)"><animateMotion path="M 326 184 C 280 184 280 344 232 344" dur="3.2s" begin="-0.90s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.4" fill="#34d399" filter="url(#flow-glow)"><animateMotion path="M 326 184 C 280 184 280 344 232 344" dur="3.2s" begin="-1.97s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.4" fill="#34d399" filter="url(#flow-glow)"><animateMotion path="M 326 184 C 280 184 280 344 232 344" dur="3.2s" begin="-3.03s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3" fill="#fbbf24" filter="url(#flow-glow-sm)"><animateMotion path="M 438 256 L 438 224" dur="3.2s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="2.6" fill="#8295b0"><animateMotion path="M 514 224 L 514 256" dur="4.4s" begin="-1.80s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3" fill="#f87171"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.12;.45;.55;1" dur="6.4s" begin="-2.00s" repeatCount="indefinite"/><animateMotion path="M 624 176 C 644 176 644 202 664 202" dur="6.4s" begin="-2.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3" fill="#60a5fa" filter="url(#flow-glow-sm)"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.48;.58;.92;1" dur="6.4s" begin="-2.00s" repeatCount="indefinite"/><animateMotion path="M 664 232 C 644 232 644 202 624 202" dur="6.4s" begin="-2.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-
-</g>
-<rect x="0.5" y="0.5" width="899" height="423" rx="16" fill="none" stroke="#1e2a3d"/>
 </svg>

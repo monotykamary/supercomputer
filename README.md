@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img alt="TypeScript on Bun" src="https://img.shields.io/badge/TypeScript-Bun-2563eb?style=flat-square"></a>
-  <a href="#the-batch-as-a-proven-rule"><img alt="39 laws proven" src="https://img.shields.io/badge/gdp--wired-39%20laws%20proven-059669?style=flat-square"></a>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2563eb?style=flat-square"></a>
+  <a href="#install"><img alt="TypeScript on Bun" src="https://img.shields.io/badge/TypeScript-Bun-263fa9?style=flat-square"></a>
+  <a href="#the-batch-as-a-proven-rule"><img alt="39 laws proven" src="https://img.shields.io/badge/gdp--wired-39%20laws%20proven-263fa9?style=flat-square"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-263fa9?style=flat-square"></a>
 </p>
 
 A repo's jobs on [instabox](https://instabox.sh) boxes, from a laptop that may close at any moment. TypeScript on

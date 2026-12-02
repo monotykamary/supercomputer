@@ -1,175 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="284" viewBox="0 0 900 284" role="img" aria-label="Controller-less peers: laptop launches and disconnects, autonomous remote peer boxes coordinate through an append-only CAS ledger with the same proven batch rule">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="236" viewBox="0 0 880 236" role="img" aria-label="Controller-less peers: laptop launches and may disconnect while autonomous peer boxes coordinate through an append-only CAS ledger">
 <defs>
-  <linearGradient id="peers-bg" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="#ffffff"/>
-    <stop offset="100%" stop-color="#f7f9fc"/>
-  </linearGradient>
-  <pattern id="peers-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-    <circle cx="10" cy="10" r="0.9" fill="#cbd5e1" opacity="0.55"/>
-  </pattern>
-  <radialGradient id="peers-aura" cx="46.4%" cy="51.1%" r="37.8%">
-    <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.10"/>
-    <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
-  </radialGradient>
-  <filter id="peers-glow" x="-50%" y="-50%" width="200%" height="200%">
-    <feGaussianBlur stdDeviation="2.6" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <filter id="peers-glow-sm" x="-40%" y="-40%" width="180%" height="180%">
-    <feGaussianBlur stdDeviation="1.5" result="b"/>
-    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <clipPath id="peers-frame"><rect x="0.5" y="0.5" width="899" height="283" rx="16"/></clipPath>
-  
-  <marker id="parr-ac" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="pa" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#263fa9" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
-  <marker id="parr-ok" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  </marker>
-  <marker id="parr-mu" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#c2cddf" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="pm" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+    <path d="M1 1.5 L6.5 4 L1 6.5" fill="none" stroke="#c4c4ca" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
 </defs>
 <style>
-.d{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Helvetica,Arial,sans-serif}
-.t{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Helvetica,Arial,sans-serif}
-.m{font-family:ui-monospace,'SFMono-Regular','SF Mono',Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
-.ink{fill:#0b1220} .t2{fill:#334155} .mu{fill:#64748b} .su{fill:#94a3b8}
-.ac{fill:#2563eb} .ok{fill:#059669} .wn{fill:#d97706} .er{fill:#dc2626} .vi{fill:#7c3aed}
-@keyframes laptopSleep{0%,22%{opacity:1}32%,74%{opacity:.38}84%,100%{opacity:1}}
-@keyframes sleepTag{0%,24%{opacity:0}34%,72%{opacity:1}82%,100%{opacity:0}}
-@keyframes onlineTag{0%,24%{opacity:1}34%,72%{opacity:0}82%,100%{opacity:1}}
-@keyframes commitPop2{0%,28%{opacity:.35}38%,95%{opacity:1}100%{opacity:.35}}
-@keyframes commitPop3{0%,56%{opacity:.35}66%,95%{opacity:1}100%{opacity:.35}}
-@keyframes casWin{0%,30%{opacity:.4}40%,78%{opacity:1}88%,100%{opacity:.4}}
-@keyframes casRetry{0%,34%{opacity:.35}44%,62%{opacity:1}74%,100%{opacity:.35}}
-.lap-body{animation:laptopSleep 10s ease-in-out infinite}
-.lap-sleep{animation:sleepTag 10s ease-in-out infinite}
-.lap-on{animation:onlineTag 10s ease-in-out infinite}
-.c2-blk{animation:commitPop2 8s ease-in-out infinite}
-.c3-blk{animation:commitPop3 8s ease-in-out infinite}
-.cas-win{animation:casWin 8s ease-in-out infinite}
-.cas-retry{animation:casRetry 8s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){
-  *{animation:none!important;transition:none!important}
-  .smil-only{display:none!important}
-}
+.d{font-family:'Funnel Display','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.t{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+.m{font-family:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace;font-variant-numeric:tabular-nums}
+.ink{fill:#09090b} .t2{fill:#46464c} .mu{fill:#71717a} .ac{fill:#263fa9}
+@keyframes lapDim{0%,26%{opacity:1}36%,76%{opacity:.38}86%,100%{opacity:1}}
+@keyframes blk2{0%,28%{opacity:.35}38%,92%{opacity:1}100%{opacity:.35}}
+@keyframes blk3{0%,56%{opacity:.35}66%,92%{opacity:1}100%{opacity:.35}}
+@keyframes pfill{0%{opacity:0}12%{opacity:1}62%{opacity:1}74%{opacity:0}100%{opacity:0}}
+@keyframes pboot{0%,100%{stroke:#e2e2e5}50%{stroke:#263fa9}}
+.lap{animation:lapDim 9s ease-in-out infinite}
+.b2{animation:blk2 7.5s ease-in-out infinite}
+.b3{animation:blk3 7.5s ease-in-out infinite}
+.pboot{animation:pboot 2.2s ease-in-out infinite}
+.pf0{animation:pfill 3.23s -0.45s infinite}
+.pf1{animation:pfill 3.54s -0.75s infinite}
+.pf2{animation:pfill 3.76s -1.04s infinite}
+.pf3{animation:pfill 3.67s -0.97s infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}.smil{display:none!important}}
 </style>
-<g clip-path="url(#peers-frame)">
-  <rect x="0" y="0" width="900" height="284" fill="url(#peers-bg)"/>
-  <rect x="0" y="0" width="900" height="284" fill="url(#peers-dots)"/>
-  <rect x="0" y="0" width="900" height="284" fill="url(#peers-aura)"/>
-  
-<!-- Top Eyebrow -->
-<text class="m mu" x="28" y="30" font-size="10.5" font-weight="600" letter-spacing=".07em">CONTROLLER-LESS PEERS · APPEND-ONLY CAS LEDGER</text>
-<text class="m su" x="872" y="30" font-size="10" text-anchor="end" letter-spacing=".05em">ZERO LOCAL PROCESS AFTER LAUNCH</text>
+<rect x="0.5" y="0.5" width="879" height="235" rx="14" fill="#fefefe" stroke="#e2e2e5"/>
 
-<path d="M 218 98 L 258 98" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#parr-ac)"/>
-<path d="M 258 202 L 218 202" fill="none" stroke="#059669" stroke-width="1.5" marker-end="url(#parr-ok)"/>
-<path d="M 616 80 L 578 80" fill="none" stroke="#2563eb" stroke-width="1.4" marker-end="url(#parr-ac)"/>
-<path d="M 578 146 L 616 146" fill="none" stroke="#c2cddf" stroke-width="1.4" marker-end="url(#parr-mu)"/>
-<path d="M 616 212 L 578 212" fill="none" stroke="#c2cddf" stroke-width="1.4" stroke-dasharray="3 3" marker-end="url(#parr-mu)"/>
+<path d="M 184 114 L 242 114" fill="none" stroke="#263fa9" stroke-width="1.4" marker-end="url(#pa)"/>
+<path d="M 612 92 L 552 92" fill="none" stroke="#263fa9" stroke-width="1.4" marker-end="url(#pa)"/>
+<path d="M 552 138 L 612 138" fill="none" stroke="#c4c4ca" stroke-width="1.4" stroke-dasharray="3 4" marker-end="url(#pm)"/>
+<text class="m mu" x="582" y="84" font-size="9.5" text-anchor="middle">append</text>
+<text class="m mu" x="582" y="153" font-size="9.5" text-anchor="middle">replay</text>
 
-<!-- Left: Your Laptop -->
-<g>
-  <rect x="28.5" y="50.5" width="189" height="190" rx="12" fill="#ffffff" stroke="#dde4ef"/>
-  <text class="d ink" x="42" y="74" font-size="14.5" font-weight="600">Your Laptop</text>
-  <text class="m ac lap-on" x="205" y="74" font-size="8.8" text-anchor="end" font-weight="600">ONLINE</text>
-  <text class="m wn lap-sleep" x="205" y="74" font-size="8.8" text-anchor="end" font-weight="600" opacity="0">OFFLINE</text>
-
-  <rect x="40" y="86" width="166" height="34" rx="7" fill="#eff5ff" stroke="#bfdbfe"/>
-  <text class="m ac" x="50" y="100.5" font-size="9.5" font-weight="600">1. launch</text>
-  <text class="m mu" x="50" y="113" font-size="8.5">seeds ledger · starts peers</text>
-
-  <g class="lap-body">
-    <rect x="40" y="129" width="166" height="44" rx="7" fill="#f3f6fb" stroke="#dde4ef" stroke-dasharray="3 3"/>
-    <text class="m wn" x="123" y="148" font-size="9.3" text-anchor="middle" font-weight="500">may close / disconnect</text>
-    <text class="m su" x="123" y="163" font-size="8.6" text-anchor="middle">peers finish autonomously</text>
-  </g>
-
-  <rect x="40" y="182" width="166" height="44" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/>
-  <text class="m ok" x="50" y="199" font-size="9.5" font-weight="600">2. batch fetch</text>
-  <text class="m mu" x="50" y="214" font-size="8.6">pulls verified outputs</text>
+<!-- Left: launch -->
+<g class="lap">
+  <rect x="32.5" y="72.5" width="151" height="84" rx="10" fill="#f4f4f5" stroke="#e2e2e5"/>
+  <text class="d ink" x="48" y="100" font-size="16.5" font-weight="600">launch</text>
+  <text class="m mu" x="48" y="121" font-size="11">your laptop</text>
+  <text class="m mu" x="48" y="138" font-size="11">may close after</text>
 </g>
 
-<!-- Center: Append-Only CAS Ledger -->
-<g>
-  <rect x="258.5" y="50.5" width="319" height="190" rx="12" fill="#eff5ff" stroke="#2563eb" stroke-width="1.4"/>
-  <text class="d ink" x="276" y="74" font-size="14.5" font-weight="650">Append-Only CAS Ledger</text>
-  <text class="m ac" x="562" y="74" font-size="8.8" text-anchor="end" font-weight="600">1 LINEAR LOG</text>
-  <text class="m t2" x="276" y="88" font-size="9.2">expectedHeadOid · concurrent appends serialize</text>
+<!-- Center: Append-only CAS ledger (focal accent card) -->
+<rect x="242.5" y="34.5" width="309" height="160" rx="10" fill="#e8ecf8" stroke="#263fa9" stroke-width="1.5"/>
+<text class="d ink" x="262" y="63" font-size="17" font-weight="600">Append-only ledger</text>
+<text class="m mu" x="262" y="83" font-size="11">expectedHeadOid · one append wins</text>
+<line x1="318" y1="124" x2="332" y2="124" stroke="#c4c4ca" stroke-width="1.2"/><g class=""><rect x="262.5" y="104.5" width="55" height="39" rx="6" fill="#fefefe" stroke="#e2e2e5"/><text class="m ink" x="290" y="121" font-size="11" font-weight="600" text-anchor="middle">c0</text><text class="m mu" x="290" y="135" font-size="9.5" text-anchor="middle">init</text></g><line x1="388" y1="124" x2="402" y2="124" stroke="#c4c4ca" stroke-width="1.2"/><g class=""><rect x="332.5" y="104.5" width="55" height="39" rx="6" fill="#fefefe" stroke="#e2e2e5"/><text class="m ink" x="360" y="121" font-size="11" font-weight="600" text-anchor="middle">c1</text><text class="m mu" x="360" y="135" font-size="9.5" text-anchor="middle">start</text></g><line x1="458" y1="124" x2="472" y2="124" stroke="#c4c4ca" stroke-width="1.2"/><g class="b2"><rect x="402.5" y="104.5" width="55" height="39" rx="6" fill="#fefefe" stroke="#e2e2e5"/><text class="m ink" x="430" y="121" font-size="11" font-weight="600" text-anchor="middle">c2</text><text class="m mu" x="430" y="135" font-size="9.5" text-anchor="middle">exit</text></g><g class="b3"><rect x="472.5" y="104.5" width="55" height="39" rx="6" fill="#fefefe" stroke="#263fa9"/><text class="m ac" x="500" y="121" font-size="11" font-weight="600" text-anchor="middle">c3</text><text class="m mu" x="500" y="135" font-size="9.5" text-anchor="middle">done</text></g>
+<text class="m mu" x="262" y="172" font-size="10.5">stale append replays &amp; retries cleanly</text>
 
-  <g class="">
-  <rect x="278" y="96" width="58" height="38" rx="7" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
-  <text class="m ac" x="307" y="112" font-size="10.5" font-weight="600" text-anchor="middle">c0</text>
-  <text class="m mu" x="307" y="126" font-size="9" text-anchor="middle">init</text>
-</g><line x1="336" y1="115" x2="352" y2="115" stroke="#c2cddf" stroke-width="1.3"/>
-<g class="">
-  <rect x="352" y="96" width="58" height="38" rx="7" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
-  <text class="m ac" x="381" y="112" font-size="10.5" font-weight="600" text-anchor="middle">c1</text>
-  <text class="m mu" x="381" y="126" font-size="9" text-anchor="middle">start</text>
-</g><line x1="410" y1="115" x2="426" y2="115" stroke="#c2cddf" stroke-width="1.3"/>
-<g class="c2-blk">
-  <rect x="426" y="96" width="58" height="38" rx="7" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
-  <text class="m ac" x="455" y="112" font-size="10.5" font-weight="600" text-anchor="middle">c2</text>
-  <text class="m mu" x="455" y="126" font-size="9" text-anchor="middle">exit</text>
-</g><line x1="484" y1="115" x2="500" y2="115" stroke="#c2cddf" stroke-width="1.3"/>
-<g class="c3-blk">
-  <rect x="500" y="96" width="58" height="38" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
-  <text class="m ok" x="529" y="112" font-size="10.5" font-weight="600" text-anchor="middle">c3</text>
-  <text class="m mu" x="529" y="126" font-size="9" text-anchor="middle">done</text>
-</g>
+<!-- Right: Peer boxes -->
+<rect x="612.5" y="34.5" width="235" height="160" rx="10" fill="#f4f4f5" stroke="#e2e2e5"/>
+<text class="d ink" x="630" y="63" font-size="17" font-weight="600">Peer boxes</text>
+<rect x="630.5" y="86.5" width="44" height="23" rx="5" fill="#fefefe" stroke="#e2e2e5"/><text class="m t2" x="686" y="101.5" font-size="10.5">runs &amp; commits</text><rect x="636" y="92.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect class="pf0" x="636" y="92.5" width="5.5" height="11" rx="1.4" fill="#263fa9" opacity="1"/><rect x="644.5" y="92.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect class="pf1" x="644.5" y="92.5" width="5.5" height="11" rx="1.4" fill="#263fa9" opacity="1"/><rect x="653" y="92.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect class="pf2" x="653" y="92.5" width="5.5" height="11" rx="1.4" fill="#263fa9" opacity="1"/><rect x="661.5" y="92.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect class="pf3" x="661.5" y="92.5" width="5.5" height="11" rx="1.4" fill="#263fa9" opacity="0"/><rect class="pboot" x="630.5" y="122.5" width="44" height="23" rx="5" fill="#fefefe" stroke="#263fa9"/><text class="m mu" x="686" y="137.5" font-size="10.5">idle → hands off</text><rect x="636" y="128.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect x="644.5" y="128.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect x="653" y="128.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect x="661.5" y="128.5" width="5.5" height="11" rx="1.4" fill="#e4e4e7"/><rect x="630.5" y="158.5" width="44" height="23" rx="5" fill="none" stroke="#c4c4ca" stroke-dasharray="3 3"/><text class="m mu" x="686" y="173.5" font-size="10.5">gone → retried</text>
 
-  <rect x="274" y="148" width="288" height="78" rx="8" fill="#ffffff" stroke="#dde4ef"/>
-  <text class="m su" x="286" y="165" font-size="8.8" font-weight="600" letter-spacing=".05em">CONCURRENT APPEND RESOLUTION (CAS)</text>
+<circle class="smil" r="3.1" fill="#263fa9" opacity="0"><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.30;.36;1" dur="4.5s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M 184 114 L 242 114" dur="4.5s" begin="0.00s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="3" fill="#263fa9" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.6s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M 612 92 L 552 92" dur="2.6s" begin="0.00s" repeatCount="indefinite"/></circle><circle class="smil" r="3" fill="#263fa9" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="2.6s" begin="-1.30s" repeatCount="indefinite"/><animateMotion path="M 612 92 L 552 92" dur="2.6s" begin="-1.30s" repeatCount="indefinite"/></circle>
+<circle class="smil" r="2.8" fill="#71717a" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="3.2s" begin="-0.90s" repeatCount="indefinite"/><animateMotion path="M 552 138 L 612 138" dur="3.2s" begin="-0.90s" repeatCount="indefinite"/></circle><circle class="smil" r="2.8" fill="#71717a" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.06;.94;1" dur="3.2s" begin="-2.50s" repeatCount="indefinite"/><animateMotion path="M 552 138 L 612 138" dur="3.2s" begin="-2.50s" repeatCount="indefinite"/></circle>
 
-  <g class="cas-win">
-    <rect x="286" y="173" width="264" height="20" rx="4.5" fill="#ecfdf5" stroke="#a7f3d0"/>
-    <text class="m ink" x="295" y="186.5" font-size="9.3">peer-0 append @ c1</text>
-    <text class="m ok" x="541" y="186.5" font-size="9" text-anchor="end" font-weight="600">✓ COMMITTED (c2)</text>
-  </g>
+<text class="m mu" x="34" y="222" font-size="10.5">every peer runs the same proven rule · decideIdle guards the last box</text>
+<text class="m mu" x="848" y="222" font-size="10.5" text-anchor="end">supercomputer launch · batch fetch</text>
 
-  <g class="cas-retry">
-    <rect x="286" y="198" width="264" height="20" rx="4.5" fill="#fffbeb" stroke="#fde68a"/>
-    <text class="m ink" x="295" y="211.5" font-size="9.3">peer-1 append @ c1</text>
-    <text class="m wn" x="541" y="211.5" font-size="9" text-anchor="end" font-weight="600">↻ REPLAY &amp; RETRY</text>
-  </g>
-</g>
-
-<!-- Right: Autonomous Peer Boxes -->
-<g>
-  <rect x="616.5" y="50.5" width="255" height="58" rx="10" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2"/>
-  <circle cx="631" cy="70" r="3.2" fill="#059669"/>
-  <text class="m ink" x="641" y="73.5" font-size="11" font-weight="600">peer-0</text>
-  <text class="m ac" x="858" y="73.5" font-size="9" text-anchor="end" font-weight="600">RUNNING · COMMITS</text>
-  <text class="m mu" x="632" y="94" font-size="9.2">claims jobs · commits logs &amp; outputs</text>
-
-  <rect x="616.5" y="116.5" width="255" height="58" rx="10" fill="#ffffff" stroke="#fde68a"/>
-  <circle cx="631" cy="136" r="3.2" fill="#d97706"/>
-  <text class="m ink" x="641" y="139.5" font-size="11" font-weight="600">peer-1</text>
-  <text class="m wn" x="858" y="139.5" font-size="9" text-anchor="end" font-weight="600">decideIdle → HANDOFF</text>
-  <text class="m mu" x="632" y="160" font-size="9.2">last box hands off · no stranded work</text>
-
-  <rect x="616.5" y="182.5" width="255" height="58" rx="10" fill="#f3f6fb" stroke="#c2cddf" stroke-dasharray="4 4"/>
-  <circle cx="631" cy="202" r="3.2" fill="#dc2626"/>
-  <text class="m mu" x="641" y="205.5" font-size="11" font-weight="600">peer-2</text>
-  <text class="m er" x="858" y="205.5" font-size="9" text-anchor="end" font-weight="600">GONE → RETRIED</text>
-  <text class="m su" x="632" y="226" font-size="9.2">peers detect crash · requeue attempt</text>
-</g>
-
-<!-- Animated SMIL Packets -->
-<circle class="smil-only" r="3.1" fill="#2563eb" filter="url(#peers-glow-sm)"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.25;.32;.92;1" dur="5s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M 218 98 L 258 98" dur="5s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="3.1" fill="#059669" filter="url(#peers-glow-sm)"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.65;.72;.95;1" dur="5s" begin="-2.20s" repeatCount="indefinite"/><animateMotion path="M 258 202 L 218 202" dur="5s" begin="-2.20s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="2.9" fill="#2563eb" filter="url(#peers-glow-sm)"><animateMotion path="M 616 80 L 578 80" dur="2.8s" begin="0.00s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="2.9" fill="#2563eb" filter="url(#peers-glow-sm)"><animateMotion path="M 616 80 L 578 80" dur="2.8s" begin="-1.40s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="2.8" fill="#d97706"><animateMotion path="M 578 146 L 616 146" dur="3.4s" begin="-0.70s" repeatCount="indefinite" calcMode="linear"/></circle>
-<circle class="smil-only" r="2.6" fill="#dc2626"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.2;.8;1" dur="5.2s" begin="-1.40s" repeatCount="indefinite"/><animateMotion path="M 616 212 L 578 212" dur="5.2s" begin="-1.40s" repeatCount="indefinite" calcMode="linear"/></circle>
-
-<!-- Footer -->
-<text class="m su" x="28" y="264" font-size="10">every peer replays the same proven batch rule · decideIdle (7 laws) guards the last box</text>
-<text class="m mu" x="872" y="264" font-size="10" text-anchor="end">supercomputer launch · batch fetch</text>
-
-</g>
-<rect x="0.5" y="0.5" width="899" height="283" rx="16" fill="none" stroke="#dde4ef"/>
 </svg>
