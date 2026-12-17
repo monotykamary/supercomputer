@@ -1,7 +1,7 @@
 # supercomputer: run a repo's jobs on instabox boxes (agents' guide; `supercomputer --skill` prints it)
 
-**Use it for everything but the extremely light** (tests, checks, Lean, sweeps, timing claims). The machine you are on
-runs only git, edits, few-second commands, watching, and host-only work (e.g. macOS/Xcode, keychain, installed apps).
+Run quick work (git, edits, few-second commands) locally and host-only work (Xcode, signing, installed apps)
+on the required host, however long it takes. No extra confirmation for routing. Use `supercomputer` for everything else.
 Tool: github.com/monotykamary/supercomputer.
 
 **Run a jobs file** from any repo (its git root is the tree; `supercomputer.toml` says what the boxes need):
