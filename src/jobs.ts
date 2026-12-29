@@ -1,7 +1,9 @@
-// A jobs file and a repo's supercomputer.toml, read for instabox.
+// A jobs file and a repo's supercomputer.toml, read for GCP Compute Engine (primary) and Instabox (optional).
 
 import {existsSync, readFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {type GcpConfig, parseProviderName} from './config.ts'
+import type {ProviderName} from './provider.ts'
 
 export type Job = {
   name: string
@@ -88,6 +90,8 @@ export type Cache = {name: string; dir: string; inputs: string[]; outputs: strin
 
 export type Config = {
   name?: string
+  provider?: ProviderName
+  gcp?: GcpConfig
   ignore: string[]
   pre: string
   size?: Size
@@ -97,38 +101,93 @@ export type Config = {
   caches: Cache[]
 }
 
+function parseGcpSection(g: Record<string, any>): GcpConfig {
+  const out: GcpConfig = {}
+  if (typeof g.project === 'string' && g.project.trim()) out.project = g.project.trim()
+  if (typeof g.zone === 'string' && g.zone.trim()) out.zone = g.zone.trim()
+  if (typeof g.region === 'string' && g.region.trim()) out.region = g.region.trim()
+  if (typeof g.machine_family === 'string' && g.machine_family.trim()) out.machineFamily = g.machine_family.trim()
+  if (typeof g.spot === 'boolean') out.spot = g.spot
+  if (g.iap === 'auto' || typeof g.iap === 'boolean') out.iap = g.iap
+  if (typeof g.no_external_ip === 'boolean') out.noExternalIp = g.no_external_ip
+  if (typeof g.network === 'string' && g.network.trim()) out.network = g.network.trim()
+  if (typeof g.subnet === 'string' && g.subnet.trim()) out.subnet = g.subnet.trim()
+  if (typeof g.service_account === 'string' && g.service_account.trim()) out.serviceAccount = g.service_account.trim()
+  if (typeof g.disk_size_gb === 'number') out.diskSizeGb = g.disk_size_gb
+  if (typeof g.disk_type === 'string' && g.disk_type.trim()) out.diskType = g.disk_type.trim()
+  if (typeof g.image_family === 'string' && g.image_family.trim()) out.imageFamily = g.image_family.trim()
+  if (typeof g.image_project === 'string' && g.image_project.trim()) out.imageProject = g.image_project.trim()
+  if (typeof g.auto_stop === 'string' && g.auto_stop.trim()) out.autoStop = g.auto_stop.trim()
+  if (typeof g.bucket === 'string' && g.bucket.trim()) out.bucket = g.bucket.trim()
+  return out
+}
+
 // supercomputer.toml at the repo's root:
 //   name = "repo"
-//   [run] pre = "export X=1; "            (before every job's cmd)
-//   [instabox]
-//   template = "universal"                 (what `image build` starts from, and boxes when there is no snapshot)
-//   setup = "supercomputer/setup.sh"       (`supercomputer image build` runs it and saves the snapshot)
-//   snapshot = "sc-repo-0123456789ab"      (what boxes start from)
-//   size = "large"                         (the smallest box a batch makes; a job's own size wins when bigger)
-//   path = ["~/.bun/bin"], env = {A = "1"}, ignore = ["runs/**"]
-//   [instabox.images.runner]               (a job's "image": "runner": another snapshot, its own path and env)
-//   [instabox.images.chc] setup = "...", data = {"/bench" = "data/bench"}   (built on the repo's image by `image build chc`)
+//   provider = "gcp"                       (optional: "gcp" default when gcloud configured, or "instabox")
+//   [run] pre = "export X=1; "             (before every job's cmd)
+//   [gcp]                                  (Google Cloud Compute Engine settings)
+//   zone = "us-central1-a"                 (or region = "us-central1"; project resolved from env / gcloud config)
+//   machine_family = "e2"                  (e2, n2, n2d, c3)
+//   spot = false                           (Spot VMs)
+//   iap = "auto"                           ("auto", true, false)
+//   bucket = ""                            (optional GCS bucket for fast tree/artifact sync)
+//   auto_stop = "15m"                      (idle auto-stop timeout on GCE VMs)
+//   setup = "supercomputer/setup.sh"       (`supercomputer image build` creates a custom GCE image)
+//   image = "sc-repo-0123456789ab"         (custom GCE image built by `supercomputer image build`)
+//   size = "large", path = ["~/.bun/bin"], env = {A = "1"}, ignore = ["runs/**"]
+//   [gcp.images.bench] setup = "...", data = {"/bench" = "data/bench"}
+//   [instabox]                             (optional secondary provider; full backward compatibility)
 //   [[cache]] name, dir, modules, inputs = "{m}.lean", outputs = "{m}.olean", salt
-export function readConfig(root: string): Config {
+export function readConfig(root: string, providerHint?: ProviderName): Config {
   const f = join(root, 'supercomputer.toml')
   const t = (existsSync(f) ? Bun.TOML.parse(readFileSync(f, 'utf8')) : {}) as Record<string, any>
   for (const k of ['boat', 'modal', 'treadmill', 'gpu', 'runpod'])
-    if (t[k] !== undefined) throw new Error(`${f}: [${k}] is the old supercomputer's; this one runs on instabox only ([instabox])`)
-  const ib = t.instabox ?? {}
-  const image: Image = {snapshot: ib.snapshot, template: ib.template ?? 'universal', path: ib.path ?? [], env: ib.env ?? {}, setup: ib.setup, data: {}}
+    if (t[k] !== undefined) throw new Error(`${f}: [${k}] is the old supercomputer's; use [gcp] (primary) or [instabox]`)
+
+  const declaredProvider = t.provider !== undefined ? parseProviderName(String(t.provider)) : undefined
+  const gcpRaw = t.gcp as Record<string, any> | undefined
+  const ibRaw = t.instabox as Record<string, any> | undefined
+  const useGcp = providerHint ? providerHint === 'gcp' : Boolean(gcpRaw && declaredProvider !== 'instabox')
+  const sectionName = useGcp ? 'gcp' : 'instabox'
+  const sec = (useGcp ? gcpRaw : ibRaw) ?? {}
+  // When running on GCP against a repo that only configured [instabox], inherit portable fields (ignore, size, path,
+  // env, setup) without inheriting Instabox-specific snapshot names.
+  const fallback = useGcp && !gcpRaw && ibRaw ? ibRaw : {}
+
+  const defaultTemplate = useGcp ? (sec.image_family ?? 'ubuntu-2404-lts-amd64') : 'universal'
+  const image: Image = {
+    snapshot: sec.image ?? sec.snapshot,
+    template: sec.template ?? sec.image_family ?? defaultTemplate,
+    path: sec.path ?? fallback.path ?? [],
+    env: sec.env ?? fallback.env ?? {},
+    setup: sec.setup ?? fallback.setup,
+    data: {},
+  }
   const images: Record<string, Image> = {}
-  for (const [k, v] of Object.entries((ib.images ?? {}) as Record<string, any>)) {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(k)) throw new Error(`${f}: [instabox.images.${k}]: a name of lowercase letters, digits and dashes`)
+  const rawImages = (sec.images ?? {}) as Record<string, any>
+  for (const [k, v] of Object.entries(rawImages)) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(k)) throw new Error(`${f}: [${sectionName}.images.${k}]: a name of lowercase letters, digits and dashes`)
     const data: Record<string, string> = {}
     for (const [path, from] of Object.entries((v.data ?? {}) as Record<string, unknown>)) {
       // (a trailing slash dropped: "/bench/" is /bench; never / itself, which the copy would replace)
       const to = path.replace(/\/+$/, '')
       if (!path.startsWith('/') || !to || to.split('/').some((p) => p === '..' || p === '.') || typeof from !== 'string')
-        throw new Error(`${f}: [instabox.images.${k}] data: "/absolute/box/path" = "path/in/the/repo" (not "/" itself)`)
+        throw new Error(`${f}: [${sectionName}.images.${k}] data: "/absolute/box/path" = "path/in/the/repo" (not "/" itself)`)
       data[to] = from
     }
-    if (Object.keys(data).length && !v.setup) throw new Error(`${f}: [instabox.images.${k}] has data but no setup: its snapshot is built by \`supercomputer image build ${k}\``)
-    images[k] = {snapshot: v.snapshot ?? (v.setup ? undefined : image.snapshot), template: v.template ?? image.template, ownTemplate: v.template !== undefined, path: [...(v.path ?? []), ...image.path], env: {...image.env, ...(v.env ?? {})}, setup: v.setup, data}
+    if (Object.keys(data).length && !v.setup) throw new Error(`${f}: [${sectionName}.images.${k}] has data but no setup: its snapshot is built by \`supercomputer image build ${k}\``)
+    const imgSnap = v.image ?? v.snapshot
+    const imgTmpl = v.template ?? v.image_family
+    images[k] = {
+      snapshot: imgSnap ?? (v.setup ? undefined : image.snapshot),
+      template: imgTmpl ?? image.template,
+      ownTemplate: imgTmpl !== undefined,
+      path: [...(v.path ?? []), ...image.path],
+      env: {...image.env, ...(v.env ?? {})},
+      setup: v.setup,
+      data,
+    }
   }
   const caches = ((t.cache ?? []) as Record<string, any>[]).map((c): Cache => {
     const mods: string[] = c.modules ?? ['']
@@ -136,14 +195,18 @@ export function readConfig(root: string): Config {
     if (!c.name || !c.dir || !c.inputs || !c.outputs) throw new Error(`${f}: a [[cache]] needs name, dir, inputs and outputs`)
     return {name: String(c.name), dir: String(c.dir), inputs: each(c.inputs), outputs: each(c.outputs), salt: String(c.salt ?? '')}
   })
-  return {
+  const sizeVal = sec.size ?? fallback.size
+  const cfg: Config = {
     name: t.name,
-    ignore: ib.ignore ?? [],
+    ignore: sec.ignore ?? fallback.ignore ?? [],
     pre: t.run?.pre ?? '',
-    size: ib.size ? sizeOf(String(ib.size)) : undefined,
-    setup: ib.setup,
+    size: sizeVal ? sizeOf(String(sizeVal)) : undefined,
+    setup: sec.setup ?? fallback.setup,
     image,
     images,
     caches,
   }
+  if (declaredProvider !== undefined) cfg.provider = declaredProvider
+  if (gcpRaw !== undefined) cfg.gcp = parseGcpSection(gcpRaw)
+  return cfg
 }

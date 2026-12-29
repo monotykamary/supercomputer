@@ -16,19 +16,34 @@
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {homedir, tmpdir} from 'node:os'
 import {join} from 'node:path'
+import type {GcpConfig} from './config.ts'
 import {Engine, type Limits, type Req} from './engine.ts'
-import * as ib from './instabox.ts'
 import type {Cache, Config, Job} from './jobs.ts'
 import {type BoxRec, type Files, type Ledger, openLedger, type State} from './ledger.ts'
 import {decideIdle} from './idle.ts'
-import {jobScript, kindOf, lockedSizes, newBatch, SYSTEM_MIB} from './run.ts'
+import type {ComputeProvider, ProviderName} from './provider.ts'
+import {makeProvider} from './providers.ts'
+import {batchProviderMeta, jobScript, kindOf, lockedSizes, newBatch, SYSTEM_MIB} from './run.ts'
 import {type Locked, planSize} from './size.ts'
 import type {Tree} from './tree.ts'
 
 // batch.json in the ledger: what never changes.
-export type Shared = {id: string; owner: string; tree: string; caches: (Cache & {key: string})[]; cfg: Config; limits: Limits; jobs: Job[]; groups: string[]; kinds: string[]; locked?: Locked}
+export type Shared = {
+  id: string
+  owner: string
+  provider?: ProviderName
+  gcp?: Partial<GcpConfig>
+  tree: string
+  caches: (Cache & {key: string})[]
+  cfg: Config
+  limits: Limits
+  jobs: Job[]
+  groups: string[]
+  kinds: string[]
+  locked?: Locked
+}
 
-export type PeerOptions = {log: (line: string) => void; poll: number}
+export type PeerOptions = {log: (line: string) => void; poll: number; provider?: ComputeProvider}
 
 // (a box claimed this long ago that instabox doesn't know yet is gone: its create never came, or failed)
 const GRACE_MS = 5 * 60_000
@@ -88,9 +103,9 @@ export async function claimBox(ledger: Ledger, head: string, shared: Shared, sta
 // Claim and make the boxes queued work needs, until none is needed: how many were made. A box that could not be made
 // has its slot closed again (nothing is on it), so the work it was for is claimed anew; the last open box, which the
 // rule keeps while work is left, has its slot replaced by a fresh box instead.
-async function grow(ledger: Ledger, shared: Shared, by: string, log: (s: string) => void, before: Req[] = []): Promise<number> {
+async function grow(ledger: Ledger, shared: Shared, by: string, log: (s: string) => void, provider: ComputeProvider, before: Req[] = []): Promise<number> {
   let made = 0
-  // (three boxes in a row that could not be made: instabox is refusing them, and it stops trying)
+  // (three boxes in a row that could not be made: provider is refusing them, and it stops trying)
   let failed = 0
   while (failed < 3) {
     const {head, state} = await ledger.read()
@@ -99,7 +114,7 @@ async function grow(ledger: Ledger, shared: Shared, by: string, log: (s: string)
     if (c === 'none') return made
     before = []
     for (let rec = c.rec; ; ) {
-      if (await makeBox(ledger, shared, c.slot, rec, (await ledger.read()).head, log)) {
+      if (await makeBox(ledger, shared, c.slot, rec, (await ledger.read()).head, log, provider)) {
         made++
         failed = 0
         break
@@ -136,15 +151,16 @@ async function replaceSlot(ledger: Ledger, shared: Shared, slot: number, old: Bo
 }
 
 // The box itself: made from the batch's image with the ledger's Secrets, its peer started by its setup script.
-async function makeBox(ledger: Ledger, shared: Shared, slot: number, rec: BoxRec, head: string, log: (s: string) => void): Promise<boolean> {
+async function makeBox(ledger: Ledger, shared: Shared, slot: number, rec: BoxRec, head: string, log: (s: string) => void, provider: ComputeProvider): Promise<boolean> {
   const [repo, batch] = ledger.where.split('#') as [string, string]
   const img = rec.image ? shared.cfg.images[rec.image]! : shared.cfg.image
+  const peerProviderFlag = provider.name === 'gcp' ? `--provider gcp` : `--provider instabox`
   const boot = `#!/usr/bin/env bash
 # supercomputer's peer for box ${slot} of batch ${batch}: this program and the tree from the ledger, then the loop.
 set -euo pipefail
 export PATH="$HOME/.bun/bin:$PATH"
 command -v bun >/dev/null || { curl -fsSL https://bun.sh/install | bash >/dev/null 2>&1; }
-command -v instabox >/dev/null || sudo npm i -g instabox@latest >/dev/null 2>&1
+${provider.name === 'instabox' ? 'command -v instabox >/dev/null || sudo npm i -g instabox@latest >/dev/null 2>&1' : ''}
 mkdir -p ~/sc/trees ~/sc/peer
 api() { curl -fsSL --retry 5 --retry-all-errors -H "Authorization: Bearer $SC_LEDGER_TOKEN" -H 'User-Agent: supercomputer' "$@"; }
 # (a version known to hold them: GitHub's answer for the branch's head may lag behind it)
@@ -152,8 +168,8 @@ head=${head}
 api -H 'Accept: application/vnd.github.raw' -o ~/sc/peer/sc.js "https://api.github.com/repos/${repo}/contents/sc.js?ref=$head"
 api -H 'Accept: application/vnd.github.raw' -o ~/sc/trees/${shared.tree}.tgz "https://api.github.com/repos/${repo}/contents/tree.tgz?ref=$head"
 cat > ~/sc/peer/run.sh <<'EOF'
-export PATH="$HOME/.bun/bin:$PATH" INSTABOX_API_KEY="$SC_INSTABOX_KEY" INSTABOX_NO_UPDATE_CHECK=1
-until [ -f ~/sc/peer/done ]; do bun ~/sc/peer/sc.js peer --ledger '${ledger.where}' --slot ${slot} --name '${rec.name}' >> ~/sc/peer/peer.log 2>&1; sleep 5; done
+export PATH="$HOME/.bun/bin:$PATH" INSTABOX_API_KEY="\${SC_INSTABOX_KEY:-}" INSTABOX_NO_UPDATE_CHECK=1
+until [ -f ~/sc/peer/done ]; do bun ~/sc/peer/sc.js peer ${peerProviderFlag} --ledger '${ledger.where}' --slot ${slot} --name '${rec.name}' >> ~/sc/peer/peer.log 2>&1; sleep 5; done
 EOF
 (setsid nohup bash ~/sc/peer/run.sh > /dev/null 2>&1 < /dev/null &)
 echo "peer started"
@@ -165,21 +181,21 @@ echo "peer started"
     for (let attempt = 1; attempt <= 3; attempt++) {
       log(`box ${rec.name}: creating (slot ${slot}, ${rec.size.vcpus} vCPU / ${rec.size.memMiB / 1024} GiB)${attempt > 1 ? `, attempt ${attempt}` : ''}`)
       try {
-        await ib.create({
+        await provider.create({
           name: rec.name, vcpus: rec.size.vcpus, memMiB: rec.size.memMiB, snapshot: img.snapshot, template: img.template,
           meta: {sc: '1', sc_owner: shared.owner, sc_batch: shared.id},
           // (no idle pause: its peer decides when it is done; a backstop against a peer that never does)
-          autoSuspend: '0', deleteAfter: '6h', secrets: SECRETS, setupFile: file,
+          autoSuspend: '0', deleteAfter: '6h', secrets: provider.name === 'instabox' ? SECRETS : undefined, setupFile: file, pool: 'peer',
         })
         log(`box ${rec.name}: up, its peer running`)
         return true
       } catch (e) {
         log(`box ${rec.name}: ${e instanceof Error ? e.message : e}`)
-        const b = await ib.get(rec.name).catch(() => undefined)
+        const b = await provider.get(rec.name).catch(() => undefined)
         // (it exists and booted: made after all, by this try or another participant's)
-        if (b && b.state === 'running' && b.metadata?.setupStatus === 'succeeded') return true
+        if (b && b.state === 'running' && (!b.metadata?.setupStatus || b.metadata.setupStatus === 'succeeded')) return true
         // (made, but its boot failed: deleted before the next try, so it bills nothing)
-        if (b) await ib.remove(rec.name).catch(() => undefined)
+        if (b) await provider.remove(rec.name).catch(() => undefined)
       }
     }
     return false
@@ -188,44 +204,45 @@ echo "peer started"
   }
 }
 
-// Whether instabox says, for certain, that there is no such box (an error of any other kind is no answer).
-async function notFound(name: string): Promise<boolean> {
-  return ib.get(name).then(
+// Whether the provider says, for certain, that there is no such box (an error of any other kind is no answer).
+async function notFound(name: string, provider: ComputeProvider): Promise<boolean> {
+  return provider.get(name).then(
     () => false,
-    (e) => e instanceof ib.InstaboxError && /not.?found|404|no (such )?sandbox/i.test(e.stderr),
+    (e) => provider.isNotFound(e),
   )
 }
 
-// Whether instabox says the box is gone for good: deleted, never made, broken or stopped (its processes ended).
-async function isGone(name: string): Promise<boolean> {
+// Whether the provider says the box is gone for good: deleted, never made, broken or stopped (its processes ended).
+async function isGone(name: string, provider: ComputeProvider): Promise<boolean> {
   try {
-    const b = await ib.get(name)
+    const b = await provider.get(name)
     // (its boot failed: no peer will ever run there, so it goes, and its slot with it)
     if (b.metadata?.setupStatus === 'failed') {
-      await ib.remove(name).catch(() => undefined)
+      await provider.remove(name).catch(() => undefined)
       return true
     }
-    if (b.state === 'suspended') await ib.resume(name).catch(() => undefined)
+    if (b.state === 'suspended') await provider.resume(name).catch(() => undefined)
     return ['deleted', 'error', 'stopped'].includes(b.state)
   } catch (e) {
-    return e instanceof ib.InstaboxError && /not.?found|404|no (such )?sandbox/i.test(e.stderr)
+    return provider.isNotFound(e)
   }
 }
 
 // The laptop's part: the batch written to a new ledger, its first boxes opened and made. Then it may go.
-export async function launch(jobs: Job[], cfg: Config, tree: Tree, limits: Limits, repo: string, log: (s: string) => void): Promise<string> {
+export async function launch(jobs: Job[], cfg: Config, tree: Tree, limits: Limits, repo: string, log: (s: string) => void, provider: ComputeProvider = makeProvider({repoCfg: cfg})): Promise<string> {
   for (const j of jobs) if (j.gpu) throw new Error(`${j.name}: GPU jobs don't run controller-less yet`)
   // (peers: the rule keeps the last box while work is left, and hands its slot on with replace)
-  const locked = await lockedSizes(cfg, jobs)
-  const b = newBatch(jobs, cfg, tree, {...limits, peers: true}, locked)
-  const shared: Shared = {id: b.id, owner: b.owner, tree: b.tree, caches: b.caches, cfg: b.cfg, limits: b.limits, jobs: b.jobs, groups: b.groups, kinds: b.kinds, locked: b.locked}
+  const locked = await lockedSizes(cfg, jobs, provider)
+  const meta = batchProviderMeta(provider)
+  const b = newBatch(jobs, cfg, tree, {...limits, peers: true}, locked, meta)
+  const shared: Shared = {id: b.id, owner: b.owner, provider: b.provider, gcp: b.gcp, tree: b.tree, caches: b.caches, cfg: b.cfg, limits: b.limits, jobs: b.jobs, groups: b.groups, kinds: b.kinds, locked: b.locked}
   const out = join(mkdtempSync(join(tmpdir(), 'sc-js-')), 'sc.js')
   const built = Bun.spawnSync(['bun', 'build', join(import.meta.dir, 'cli.ts'), '--target', 'bun', '--outfile', out], {stdout: 'pipe', stderr: 'pipe'})
   if (built.exitCode !== 0) throw new Error(`bundling the peer: ${built.stderr}`)
   const ledger = openLedger(`${repo}#${b.id}`)
   await ledger.create({'batch.json': JSON.stringify(shared, null, 1), 'tree.tgz': new Uint8Array(readFileSync(tree.tarball)), 'sc.js': new Uint8Array(readFileSync(out))}, {log: b.log, boxes: {}, times: {}})
   log(`batch ${b.id}: ${jobs.length} jobs in the ledger ${ledger.where}`)
-  const made = await grow(ledger, shared, 'launch', log)
+  const made = await grow(ledger, shared, 'launch', log, provider)
   // (no box made: nobody is left to run the batch, so it is not launched)
   if (!made) throw new Error(`no box could be made for batch ${b.id}; its ledger ${ledger.where} holds it, and nothing runs it`)
   return ledger.where
@@ -235,6 +252,7 @@ export async function launch(jobs: Job[], cfg: Config, tree: Tree, limits: Limit
 export async function peer(spec: string, me: {slot: number; name: string}, o: PeerOptions): Promise<void> {
   const ledger = openLedger(spec)
   const shared = JSON.parse(new TextDecoder().decode(await ledger.file('batch.json'))) as Shared
+  const provider = o.provider ?? makeProvider({batchProvider: shared.provider, batchGcp: shared.gcp, repoCfg: shared.cfg})
   const run = join(homedir(), 'sc', 'run', shared.id)
   // (a folder per attempt: a retried job on the same box never reads the attempt before's exit)
   const jobDir = (i: number, attempt: number) => join(run, `${shared.jobs[i]!.name}.${attempt}`)
@@ -249,17 +267,17 @@ export async function peer(spec: string, me: {slot: number; name: string}, o: Pe
     await Promise.allSettled([...making])
     const {state} = await ledger.read()
     const e = new Engine(shared.limits, state.log)
-    // (only while the batch is open, only a slot claimed lately with nothing on it, only one instabox says for certain
+    // (only while the batch is open, only a slot claimed lately with nothing on it, only one the provider says for certain
     // has no box: never a box that is up, or one that went away on its own)
     for (const [b, x] of e.verdict === 'open' ? e.boxes() : []) {
       const rec = state.boxes[b]
       if (rec?.by !== me.name || rec.name === me.name || x.running || x.unfetched || Date.now() - rec.at > GRACE_MS) continue
-      if ((await notFound(rec.name)) && !(await makeBox(ledger, shared, b, rec, (await ledger.read()).head, o.log)) && !(await closeSlot(ledger, shared, b)))
+      if ((await notFound(rec.name, provider)) && !(await makeBox(ledger, shared, b, rec, (await ledger.read()).head, o.log, provider)) && !(await closeSlot(ledger, shared, b)))
         o.log(`slot ${b}: its box could not be made, and it is the last one: the batch waits for \`batch fetch\` or a new launch`)
     }
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        await ib.remove(me.name)
+        await provider.remove(me.name)
         return
       } catch (err) {
         o.log(`deleting this box: ${err instanceof Error ? err.message : err}`)
@@ -358,7 +376,7 @@ export async function peer(spec: string, me: {slot: number; name: string}, o: Pe
       if (rec && Date.now() - rec.at < GRACE_MS) continue
       if (Date.now() - (lastProbe.get(b) ?? 0) < 20_000) continue
       lastProbe.set(b, Date.now())
-      if (rec && !(await isGone(rec.name))) continue
+      if (rec && !(await isGone(rec.name, provider))) continue
       const reqs = e.jobs().filter(([, j]) => j.box === b && (j.st === 'running' || j.st === 'ended')).map(([i]) => lose(e, i))
       const took = await propose(ledger, head, shared, state, [...reqs, {op: 'close', box: b}])
       if (took?.length) o.log(`box ${rec?.name ?? `slot ${b}`} gone: ${took.filter((r) => r.op !== 'close').map((r) => `${shared.jobs[r.job!]!.name} ${r.op === 'retry' ? 'queued again' : 'lost'}`).join(', ') || 'nothing on it'}${box.running || box.unfetched ? '' : ''}`)
@@ -372,7 +390,7 @@ export async function peer(spec: string, me: {slot: number; name: string}, o: Pe
     if (claimed === 'beaten') continue
     if (claimed !== 'none') {
       // (its slot is never the last open one: this box is open too, so closing it is never refused)
-      const m = makeBox(ledger, shared, claimed.slot, claimed.rec, head, o.log).then((ok) => (ok ? undefined : closeSlot(ledger, shared, claimed.slot)))
+      const m = makeBox(ledger, shared, claimed.slot, claimed.rec, head, o.log, provider).then((ok) => (ok ? undefined : closeSlot(ledger, shared, claimed.slot)))
       making.add(m)
       void m.finally(() => making.delete(m))
       continue
@@ -419,7 +437,7 @@ export async function peer(spec: string, me: {slot: number; name: string}, o: Pe
         const took = await propose(ledger, head, shared, state, [{op: 'replace', box: me.slot, cpu: size.vcpus, mem: size.memMiB - SYSTEM_MIB, kind: shared.kinds.indexOf(kindOf(job)) + 1}], (st) => (st.boxes[me.slot] = rec))
         if (!took?.length) continue
         o.log(`slot ${me.slot} handed to ${rec.name} for ${job.name}`)
-        if (await makeBox(ledger, shared, me.slot, rec, head, o.log)) return leave(`its slot handed to ${rec.name}`)
+        if (await makeBox(ledger, shared, me.slot, rec, head, o.log, provider)) return leave(`its slot handed to ${rec.name}`)
         if (shared.limits.timing) return leave('no box could be made for the work left, and under --timing this one cannot take it')
         for (;;) {
           const r = await ledger.read()
