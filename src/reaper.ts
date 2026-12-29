@@ -5,19 +5,24 @@
 import {closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import {homedir, hostname, tmpdir, userInfo} from 'node:os'
 import {join} from 'node:path'
+import type {GcpConfig} from './config.ts'
 import {Engine, type Limits, type Req} from './engine.ts'
-import * as ib from './instabox.ts'
+import type {GcpProvider} from './gcp.ts'
 import type {Cache, Config, Job, Size} from './jobs.ts'
 import {decideLetGo, DEFAULT_HOLD_KEEP_S} from './pool.ts'
+import type {Box, ComputeProvider, ProviderName} from './provider.ts'
+import {makeProvider} from './providers.ts'
 import type {Locked} from './size.ts'
 
-// A box of a batch, by its slot: what instabox knows it as.
+// A box of a batch, by its slot: what the provider knows it as.
 export type BoxRec = {slot: number; id: string; name: string; size: Size; gpu?: string; image?: string; tree?: string; deleteAt?: string}
 
 // What <out>/batch.json holds: enough to pick the batch up with no jobs file and no memory of this client.
 export type Batch = {
   id: string
   owner: string
+  provider?: ProviderName
+  gcp?: Partial<GcpConfig>
   tree: string
   // Each [[cache]] with its key for this tree: the hash of its salt and its inputs.
   caches: (Cache & {key: string})[]
@@ -159,12 +164,13 @@ export async function pullJobOutputs(
   jobName: string,
   outDir: string,
   runApi: <T>(f: () => Promise<T>) => Promise<T>,
+  provider: ComputeProvider = makeProvider(),
 ): Promise<{status: 'missing'} | {status: 'ok'; count: number; started: number}> {
   const J = `~/sc/run/${batchId}/${jobName}`
   const local = mkdtempSync(join(tmpdir(), 'sc-out-'))
   try {
     const pack = await runApi(() =>
-      ib.exec(boxId, `cd ${J} 2>/dev/null || exit 7; tar -czf out.tgz -C out . && sha256sum log out.tgz && find out -type f | wc -l && cat started`, {idempotent: true}),
+      provider.exec(boxId, `cd ${J} 2>/dev/null || exit 7; tar -czf out.tgz -C out . && sha256sum log out.tgz && find out -type f | wc -l && cat started`, {idempotent: true}),
     )
     if (pack.exitCode === 7) return {status: 'missing'}
     if (pack.exitCode !== 0) throw new Error(`packing outputs exited ${pack.exitCode}: ${pack.stderr.trim()}`)
@@ -174,11 +180,11 @@ export async function pullJobOutputs(
     const started = Number(lines[3])
     mkdirSync(outDir, {recursive: true})
     const logFile = join(outDir, `${jobName}.log`)
-    await runApi(() => ib.pull(boxId, `${J.replace(/^~/, '/data/home')}/log`, logFile))
+    await runApi(() => provider.pull(boxId, provider.remotePath(`${J}/log`), logFile))
     let verified = shaFile(logFile) === sums.log
     if (count > 0) {
       const tgz = join(local, 'out.tgz')
-      await runApi(() => ib.pull(boxId, `${J.replace(/^~/, '/data/home')}/out.tgz`, tgz))
+      await runApi(() => provider.pull(boxId, provider.remotePath(`${J}/out.tgz`), tgz))
       verified &&= shaFile(tgz) === sums['out.tgz']
       const files = join(outDir, `${jobName}.files`)
       rmSync(files, {recursive: true, force: true})
@@ -195,7 +201,13 @@ export async function pullJobOutputs(
 // Pull every unfetched job's outputs from an expired held box into its batch's recorded out dir (never re-running any
 // job). Returns true only once nothing unfetched remains on the box; on any failure, logs, re-suspends if resumed,
 // and returns false so the box is kept until the server-side backstop.
-async function pullHeldBox(box: ib.Box, rec: HoldRec, log: (s: string) => void, alive: (pid: number) => boolean = pidAlive): Promise<boolean> {
+async function pullHeldBox(
+  box: Box,
+  rec: HoldRec,
+  log: (s: string) => void,
+  alive: (pid: number) => boolean = pidAlive,
+  provider: ComputeProvider = makeProvider(),
+): Promise<boolean> {
   // Re-check hold file right before touching the box in case a live `batch fetch` took it over.
   const fresh = readHoldFile(box.id)
   if (!fresh || fresh === 'corrupt' || (fresh.pid !== undefined && alive(fresh.pid))) return false
@@ -237,7 +249,7 @@ async function pullHeldBox(box: ib.Box, rec: HoldRec, log: (s: string) => void, 
   }
   let resumed = false
   try {
-    await ib.resume(box.id)
+    await provider.resume(box.id)
     resumed = true
     // Re-check once resumed in case a live client picked the batch up meanwhile.
     const nowHold = readHoldFile(box.id)
@@ -249,7 +261,7 @@ async function pullHeldBox(box: ib.Box, rec: HoldRec, log: (s: string) => void, 
       const J = `~/sc/run/${batch.id}/${job.name}`
       try {
         if (rule.job(i)?.st === 'running') {
-          const ex = await ib.exec(box.id, `[ -f ${J}/exit ] && cat ${J}/exit || true`, {timeout: 60, idempotent: true})
+          const ex = await provider.exec(box.id, `[ -f ${J}/exit ] && cat ${J}/exit || true`, {timeout: 60, idempotent: true})
           const out = ex.stdout.trim()
           if (!out) {
             log(`box ${box.name}: ${job.name} has no exit file yet; keeping box until server-side backstop`)
@@ -264,7 +276,7 @@ async function pullHeldBox(box: ib.Box, rec: HoldRec, log: (s: string) => void, 
           }
         }
         if (rule.job(i)?.st === 'ended') {
-          const pulled = await pullJobOutputs(box.id, batch.id, job.name, rec.out, direct)
+          const pulled = await pullJobOutputs(box.id, batch.id, job.name, rec.out, direct, provider)
           if (pulled.status === 'missing') {
             log(`box ${box.name}: ${job.name} outputs missing on box; keeping box until server-side backstop`)
             allOk = false
@@ -276,7 +288,7 @@ async function pullHeldBox(box: ib.Box, rec: HoldRec, log: (s: string) => void, 
             batch.log = rule.log
             saveBatch(rec.out, batch)
             log(`${job.name}: pulled outputs from expired held box ${box.name} (exit ${rule.job(i)!.exit}${pulled.count ? `, ${pulled.count} output files` : ''})`)
-            await ib.exec(box.id, `rm -rf ${J} ${J}.lock`, {idempotent: true}).catch(() => undefined)
+            await provider.exec(box.id, `rm -rf ${J} ${J}.lock`, {idempotent: true}).catch(() => undefined)
           }
         }
       } catch (e) {
@@ -288,11 +300,11 @@ async function pullHeldBox(box: ib.Box, rec: HoldRec, log: (s: string) => void, 
       closeAndSave()
       return true
     }
-    await ib.suspend(box.id).catch(() => undefined)
+    await provider.suspend(box.id).catch(() => undefined)
     return false
   } catch (e) {
     log(`box ${box.name}: could not pull expired held box: ${e instanceof Error ? e.message : e}; keeping box until server-side backstop`)
-    if (resumed) await ib.suspend(box.id).catch(() => undefined)
+    if (resumed) await provider.suspend(box.id).catch(() => undefined)
     return false
   }
 }
@@ -302,6 +314,7 @@ export type ReapOptions = {
   nowMs?: number
   failedPulls?: Map<string, number>
   alive?: (pid: number) => boolean
+  provider?: ComputeProvider
 }
 
 export type ReapReport = {
@@ -313,14 +326,14 @@ export type ReapReport = {
   nextWakeMs: number | null
 }
 
-export function pausedSinceMs(b: Pick<ib.Box, 'autoSuspendedAt' | 'updatedAt'>): number {
+export function pausedSinceMs(b: Pick<Box, 'autoSuspendedAt' | 'updatedAt'>): number {
   return Date.parse(b.autoSuspendedAt ?? b.updatedAt ?? '')
 }
 
 // Pure schedule helper: compute the earliest expiry (ms from `nowMs`) across all paused/held boxes of `me` that
 // still remain after a reap pass. Returns null when no paused or held box of this client is left.
 export function computeNextWakeMs(
-  boxes: ib.Box[],
+  boxes: Box[],
   opts: {me: string; keep: number; holdKeep: number; holding: Map<string, HeldEntry>; spare?: Set<string>; nowMs?: number; failedPulls?: Map<string, number>},
 ): {remainingPaused: number; remainingHeld: number; nextWakeMs: number | null} {
   const now = opts.nowMs ?? Date.now()
@@ -381,15 +394,16 @@ export async function reapOnce(
   spare: Set<string> = new Set(),
   o: ReapOptions = {},
 ): Promise<ReapReport> {
+  const provider = o.provider ?? makeProvider()
   const me = owner()
   const alive = o.alive ?? pidAlive
   const holdKeep = o.holdKeep ?? DEFAULT_HOLD_KEEP_S
   const now = o.nowMs ?? Date.now()
   const failedPulls = o.failedPulls ?? new Map<string, number>()
-  const pool = await ib.list({sc: '1', sc_owner: me})
+  const pool = await provider.list({sc: '1', sc_owner: me})
   const holding = heldMap(alive)
   const presentIds = new Set(pool.map((b) => b.id))
-  // Drop orphan hold files whose boxes are already gone from instabox (and whose batch is not live).
+  // Drop orphan hold files whose boxes are already gone from the provider (and whose batch is not live).
   for (const [id, entry] of holding) {
     if (!presentIds.has(id) && !entry.live) {
       unhold(id)
@@ -397,22 +411,30 @@ export async function reapOnce(
       failedPulls.delete(id)
     }
   }
-  const surviving: ib.Box[] = []
+  const surviving: Box[] = []
   let deleted = 0, pulled = 0, pullFailed = 0
   for (const b of pool) {
     if (b.metadata?.sc_owner !== me || b.metadata?.sc_batch) continue
-    if (b.state !== 'suspended') {
-      surviving.push(b)
-      continue
-    }
     const h = holding.get(b.id)
     const isHeld = !!h
     const isLive = spare.has(b.id) || (h?.live ?? false)
+    if (b.state !== 'suspended') {
+      // Hard TTL safety belt: delete unheld non-live VMs whose deleteAt deadline has already elapsed.
+      const delAt = b.deleteAt ? Date.parse(b.deleteAt) : Number.NaN
+      if (!isHeld && !isLive && Number.isFinite(delAt) && delAt <= now) {
+        await provider.remove(b.id)
+        log(`box ${b.name}: deleted (past TTL deadline ${b.deleteAt})`)
+        deleted++
+        continue
+      }
+      surviving.push(b)
+      continue
+    }
     const since = pausedSinceMs(b)
     const pausedFor = Number.isFinite(since) ? Math.max(0, Math.floor((now - since) / 1000)) : 0
     const act = decideLetGo({pausedFor, held: isHeld, live: isLive, pulled: false}, {keep, holdKeep})
     if (act === 'delete') {
-      await ib.remove(b.id)
+      await provider.remove(b.id)
       log(`box ${b.name}: deleted (paused ${Math.round(pausedFor / 60)} min)`)
       deleted++
       continue
@@ -423,13 +445,13 @@ export async function reapOnce(
         surviving.push(b)
         continue
       }
-      const ok = h?.rec ? await pullHeldBox(b, h.rec, log, alive) : false
+      const ok = h?.rec ? await pullHeldBox(b, h.rec, log, alive, provider) : false
       const after = decideLetGo({pausedFor, held: isHeld, live: isLive, pulled: ok}, {keep, holdKeep})
       if (after === 'delete') {
         unhold(b.id)
         holding.delete(b.id)
         failedPulls.delete(b.id)
-        await ib.remove(b.id)
+        await provider.remove(b.id)
         log(`box ${b.name}: unheld and deleted (hold expired after ${Math.round(pausedFor / 60)} min)`)
         pulled++
         deleted++
@@ -557,7 +579,7 @@ export function ensureReaper(
   keep: number,
   holdKeep: number,
   log?: (s: string) => void,
-  deps: Pick<ReaperDeps, 'alive' | 'spawn' | 'signal'> = {},
+  deps: Pick<ReaperDeps, 'alive' | 'spawn' | 'signal'> & {provider?: ComputeProvider} = {},
 ): {started: boolean; pid: number} {
   const alive = deps.alive ?? pidAlive
   const sendSignal = deps.signal ?? ((pid: number, sig: NodeJS.Signals) => { try { process.kill(pid, sig) } catch {} })
@@ -575,7 +597,16 @@ export function ensureReaper(
     sendSignal(cur.pid, 'SIGUSR1')
     return {started: false, pid: cur.pid}
   }
-  const cmd = [process.execPath, cliEntry(), 'reap', '--until-empty', '--keep', `${keep}s`, '--hold-keep', `${holdKeep}s`]
+  const providerArgs: string[] = []
+  if (deps.provider?.name === 'gcp') {
+    providerArgs.push('--provider', 'gcp')
+    const gcp = deps.provider as GcpProvider
+    if (gcp.cfg?.project) providerArgs.push('--gcp-project', gcp.cfg.project)
+    if (gcp.cfg?.zone) providerArgs.push('--zone', gcp.cfg.zone)
+  } else if (deps.provider?.name === 'instabox') {
+    providerArgs.push('--provider', 'instabox')
+  }
+  const cmd = [process.execPath, cliEntry(), 'reap', '--until-empty', '--keep', `${keep}s`, '--hold-keep', `${holdKeep}s`, ...providerArgs]
   const logPath = reaperLogPath()
   // Tests running CLI subprocesses set SC_REAPER_RECORD to capture spawn intent without starting a detached daemon.
   if (!deps.spawn && process.env.SC_REAPER_RECORD) {
@@ -594,7 +625,7 @@ export async function reapUntilEmpty(
   initialKeep: number,
   initialHoldKeep: number,
   log: (s: string) => void,
-  deps: Pick<ReaperDeps, 'now' | 'sleep' | 'alive'> = {},
+  deps: Pick<ReaperDeps, 'now' | 'sleep' | 'alive'> & {provider?: ComputeProvider} = {},
 ): Promise<number> {
   const now = deps.now ?? (() => Date.now())
   const alive = deps.alive ?? pidAlive
@@ -665,7 +696,7 @@ export async function reapUntilEmpty(
       readWant()
       let report: ReapReport
       try {
-        report = await reapOnce(keep, log, new Set(), {holdKeep, nowMs: now(), failedPulls, alive})
+        report = await reapOnce(keep, log, new Set(), {holdKeep, nowMs: now(), failedPulls, alive, provider: deps.provider})
       } catch (e) {
         log(`reap pass failed: ${e instanceof Error ? e.message : e}; retrying`)
         await sleepUntil(Math.max(1000, Math.min(keep, 30) * 1000))

@@ -1,7 +1,7 @@
 {
   "name": "supercomputer",
   "version": "1.0.5",
-  "description": "A repo's jobs on instabox boxes, every decision made by a gdp-wired rule proven from every state it allows",
+  "description": "A repo's jobs on Google Cloud Compute Engine VMs (primary) or Instabox boxes, every decision made by a gdp-wired rule proven from every state it allows",
   "type": "module",
   "license": "MIT",
   "bin": {

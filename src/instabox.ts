@@ -1,18 +1,10 @@
 // The instabox CLI, typed: every call JSON in, JSON out. INSTABOX_BIN names another binary (the tests' stand-in).
+// Instabox is supported as an optional secondary provider (--provider instabox); GCP Compute Engine is primary.
 
-export type Box = {
-  id: string
-  name: string
-  state: string
-  vcpus?: number
-  memMiB?: number
-  spec?: {vcpus?: number; memMiB?: number}
-  metadata?: Record<string, string>
-  createdAt?: string
-  updatedAt?: string
-  autoSuspendedAt?: string | null
-  deleteAt?: string | null
-}
+import {hasBinary} from './config.ts'
+import type {Box as ProviderBox, ComputeProvider, CreateOptions as ProviderCreateOptions, DoctorCheck, DoctorReport, Exec as ProviderExec, GpuBox as ProviderGpuBox, Snapshot as ProviderSnapshot} from './provider.ts'
+
+export type Box = ProviderBox
 
 // instabox returns vcpus/memMiB under `spec`; normalize onto the top level too so callers see one shape.
 const normBox = (b: Box): Box => ({
@@ -279,3 +271,62 @@ async function settle(args: string[], done: (b: Box | undefined) => boolean): Pr
 export const suspend = (box: string) => settle(['suspend', box], (b) => b?.state === 'suspended')
 export const resume = (box: string) => settle(['resume', box], (b) => b?.state === 'running')
 export const remove = (box: string) => settle(['rm', '--yes', box], (b) => !b || b.state === 'deleted')
+
+export function createInstaboxProvider(): ComputeProvider {
+  return {
+    name: 'instabox',
+    defaultDeleteAfter: DEFAULT_DELETE_AFTER,
+    describe: () => 'instabox',
+    create: (o: ProviderCreateOptions) => create(o),
+    list: (meta: Record<string, string>) => list(meta),
+    get: (box: string) => get(box),
+    exec: (box: string, script: string, o?: {stdin?: Blob | string; timeout?: number; idempotent?: boolean}): Promise<ProviderExec> => exec(box, script, o),
+    push: async (box: string, local: string, remote: string) => void (await push(box, local, remote)),
+    pull: async (box: string, remote: string, local: string) => void (await pull(box, remote, local)),
+    suspend: async (box: string) => void (await suspend(box)),
+    resume: async (box: string) => void (await resume(box)),
+    remove: async (box: string) => void (await remove(box)),
+    snapshots: (): Promise<ProviderSnapshot[]> => snapshots(),
+    gpuBox: (gpu: string): Promise<ProviderGpuBox> => gpuBox(gpu),
+    isTransportFailure: (err: unknown) => err instanceof InstaboxError && transportFailure({stdout: '', stderr: err.stderr, code: err.code}),
+    isNotFound: (err: unknown) => absent(err),
+    remotePath: (tildePath: string) => tildePath.replace(/^~/, '/data/home'),
+    streamExec: async (box: string, command: string[], o?: {stdin?: Blob | ReturnType<typeof Bun.file>}) => {
+      const args = [...bin(), 'ssh', box, ...(command.length ? ['--', ...command] : [])]
+      const p = Bun.spawn(args, {stdin: o?.stdin ?? 'inherit', stdout: 'inherit', stderr: 'inherit'})
+      return p.exited
+    },
+    portForward: async () => {
+      throw new Error('port forwarding is supported with the native GCP provider (--provider gcp)')
+    },
+    saveImage: async (box: string, name: string) => {
+      const s = Bun.spawn([...bin(), 'snapshot', 'save', box, '--name', name], {stdout: 'inherit', stderr: 'inherit'})
+      if ((await s.exited) !== 0) throw new Error('snapshot save failed')
+    },
+    doctor: async (): Promise<DoctorReport> => {
+      const checks: DoctorCheck[] = []
+      const b = process.env.INSTABOX_BIN ?? 'instabox'
+      const found = hasBinary(b)
+      checks.push({
+        name: 'instabox CLI',
+        ok: found,
+        detail: found ? `found (${b})` : 'not found on PATH',
+        hint: found ? undefined : 'Install instabox CLI or use the default GCP provider (`--provider gcp`)',
+      })
+      if (found) {
+        try {
+          const all = await list({sc: '1'})
+          checks.push({name: 'instabox auth & API', ok: true, detail: `connected (${all.length} supercomputer boxes visible)`})
+        } catch (e) {
+          checks.push({
+            name: 'instabox auth & API',
+            ok: false,
+            detail: e instanceof Error ? e.message : String(e),
+            hint: 'Run `instabox login` or set INSTABOX_API_KEY',
+          })
+        }
+      }
+      return {provider: 'instabox', ok: checks.every((c) => c.ok), checks}
+    },
+  }
+}

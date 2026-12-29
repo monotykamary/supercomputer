@@ -1,80 +1,106 @@
-# supercomputer: run a repo's jobs on instabox boxes (agents' guide; `supercomputer --skill` prints it)
+# supercomputer: run a repo's jobs on Google Cloud Compute Engine VMs or Instabox boxes (agents' guide; `supercomputer --skill` prints it)
 
 Run quick work (git, edits, few-second commands) locally and host-only work (Xcode, signing, installed apps)
 on the required host, however long it takes. No extra confirmation for routing. Use `supercomputer` for everything else.
 Tool: github.com/monotykamary/supercomputer.
 
+**Providers:** Google Cloud Compute Engine (`gcp`) is the primary/default provider when `gcloud` is configured.
+Instabox (`--provider instabox`) remains supported as an optional secondary provider.
+
+- **GCP project resolution (never hardcoded):** `--gcp-project` / `--project` -> `SUPERCOMPUTER_GCP_PROJECT` ->
+  `GCP_PROJECT` -> `GOOGLE_CLOUD_PROJECT` -> `supercomputer.toml` `[gcp] project` ->
+  `~/.config/supercomputer/config.toml` -> `gcloud config get-value project`.
+- **Verify setup:** `supercomputer doctor` checks CLI, auth, project, APIs (`compute.googleapis.com`, `iap.googleapis.com`),
+  VPC network, and optional GCS bucket. Save user defaults with `supercomputer setup --zone us-central1-a [--spot] [--gcs-bucket B]`.
+
 **Run a jobs file** from any repo (its git root is the tree; `supercomputer.toml` says what the boxes need):
 
 ```sh
-supercomputer run --jobs jobs.json --out runs/x [--max-boxes 50] [--size large] [--timing] [--strict-once] [--env K=V]
+supercomputer run --jobs jobs.json --out runs/x [--provider gcp|instabox] [--gcp-project P] [--zone us-central1-a] [--spot] [--iap] [--gcs-bucket B] [--max-boxes 50] [--size large] [--timing] [--strict-once] [--env K=V]
 ```
 
 - **jobs.json**: `[{"name", "cmd", "cwd"?, "cpu"?, "memory"? (MiB), "timeout"? (s), "env"?, "vm_type"?, "gpu"?, "image"?, "distinct_vm_group"?}]`.
-  `cmd` runs under bash in `<tree>/<cwd>`. What instabox can't honour (`cpu_model`, `backend`, `runtime`) is refused,
-  not ignored.
+  `cmd` runs under bash in `<tree>/<cwd>`. Unsupported keys (`cpu_model`, `backend`, `runtime`) are refused, not ignored.
 - **Results**: `<out>/<name>.log`, `<out>/<name>.files/` (what the job wrote to `$SUPERCOMPUTER_OUTPUT_DIR`, sha256
-  checked), `<out>/summary.tsv` (name, exit or `lost`, seconds, box), `<out>/batch.json` (the batch, its plan).
+  checked), `<out>/summary.tsv` (name, exit or `lost`, seconds, box), `<out>/batch.json` (the batch, provider, and log).
 - **Exit**: 0 only when every job answered 0; 3 when any failed or was lost; 1 on a client error. A nonzero native exit
   is data (a failing test), never retried; only a lost attempt (its box gone) is, up to `--max-attempts` (3).
-  instabox refusing a call for load (too many execs at once across the account, a rate limit) or failing in transport
-  (a timeout, a connection reset or refused, an EOF, a gateway 5xx, a stalled or hung transfer) is waited out and made
-  again (about 5 minutes) when the call is safe to repeat: reads, the tree's push, a create (under an idempotency key;
-  one that never answered is found by name and used or deleted, never leaked), and the launch (the job claims its
-  start on the box, so it runs once). It never costs an attempt, strict-once included. Past that, a launch whose
-  answer was lost counts as started if the box shows the job's claim, and as lost otherwise.
+  Transient API/rate-limit/SSH/IAP/transfer errors are waited out and retried automatically when safe to repeat
+  (reads, tree push, idempotent create reconciled by name+owner, and idempotent job launch with an atomic claim dir).
+  It never costs an attempt, strict-once included.
 - The tree ships without `node_modules`: start a bun job with `bun install --frozen-lockfile && ...`.
 - `--timing`: each job alone on a fresh box of its own (one job per box, ever). `--strict-once`: one attempt.
 - `"vm_type"`: `small` 2x4, `default` 4x8, `large` 8x16, `xlarge` 16x32, `2xlarge` 32x64 (vCPU x GiB), or `NxM`.
-  Unnamed, jobs pack onto boxes of `[instabox] size` (or the smallest that fits) by vCPUs and memory.
-  A snapshot saved size-locked (`instabox snapshot ls`: sizeLocked) makes boxes of its own size only: every job on it
-  gets that size, and one it can't hold (its memory plus the box's 512 MiB) is refused when the batch starts.
-- `"gpu": "a100"` (`l4`, `t4`, `h100`, `"a100:2"`): a GPU box from instabox's GPU queue.
-- `"image": "runner"`: a box of `[instabox.images.runner]` (another snapshot, its own PATH and env).
-  An image with its own `setup` (and `data`) is built on the repo's image by `supercomputer image build NAME`.
+  On GCP, sizes map to `${machine_family}-standard-N` (`e2-standard-2`..`e2-standard-32` by default; configurable via
+  `--machine-family n2|n2d|c3`). Unnamed, jobs pack onto boxes by vCPUs and memory.
+- `"gpu"`: `"t4"`, `"l4"`, `"a100"`, `"a100-80gb"`, `"h100"` (or `"l4:2"`, `"a100:4"`, etc.):
+  On GCP: `t4` -> `n1-standard-*` + `nvidia-tesla-t4`, `l4` -> `g2-standard-*`, `a100` -> `a2-highgpu-*`,
+  `h100` -> `a3-highgpu-*` with `--maintenance-policy=TERMINATE`. GPU boxes are deleted (never kept paused) when done.
+- `"image": "runner"`: a box of `[gcp.images.runner]` (or `[instabox.images.runner]`). Built with
+  `supercomputer image build NAME`.
+- **SSH, live logs, and port forwarding:**
+  - `supercomputer ssh BOX [-- CMD...]`
+  - `supercomputer logs BOX [--batch ID] [--job NAME] [--follow]`
+  - `supercomputer forward BOX LOCAL_PORT[:REMOTE_PORT]` (GCE over SSH/IAP)
 
 **Survives this machine going away.** Each job runs detached on its box and keeps its log, exit and outputs there.
-Close the laptop mid-batch and the boxes finish their jobs, then pause themselves. Note the `--out` directory, and
-pick the batch up later from any checkout of the repo with:
+Close the laptop mid-batch and the boxes finish their jobs, then stop/pause themselves. Note the `--out` directory,
+and pick the batch up later from any checkout of the repo with:
 
 ```sh
 supercomputer batch fetch runs/x
 ```
 
 Finished jobs are fetched (not run again), running ones watched where they are, lost ones tried again within their
-attempts.
+attempts. `batch.json` remembers the provider and GCP project/zone so `batch fetch` resumes seamlessly.
 
-**Boxes and money.** instabox bills a running box by the second and a paused one for its disk only. A batch's boxes
-pause into a warm pool when it ends, and the next batch resumes them in seconds before it creates any.
-`supercomputer status` lists the pool; `supercomputer reap --keep 30m` deletes paused boxes past their keep (every
-`run` and `launch` reaps on its way in and out, `--keep` to change it): only this client's, never one a live batch can
-still pick up, never a controller-less batch's. A box a batch made that never became ready is deleted.
+**Boxes, billing safety, and automatic reaping.**
+- On GCE, every VM is tagged with `managed-by=supercomputer`, `sc=1`, `sc-owner`, `sc-pool`, `sc-auto-stop`, `sc-ttl`,
+  `sc-delete-at`, created with `--boot-disk-auto-delete` (deleted with `--delete-disks=all`, zero orphan disks),
+  protected by an in-VM idle auto-stop watchdog (`--auto-stop`, default `15m`) that powers the VM off cleanly when idle,
+  and bounded by GCE's server-side `--max-run-duration=24h --instance-termination-action=DELETE` backstop.
+- Stopped/paused boxes sit in the warm pool (disk-only cost) and resume in seconds on the next batch.
+- `supercomputer status` lists active and warm-pool boxes; `supercomputer reap --keep 30m` deletes stopped boxes past
+  their keep. Whenever `run`, `launch` or `reap` leaves stopped/paused or held boxes behind, it starts one detached
+  background reaper (`supercomputer reap --until-empty`, locked by `<state>/reaper.pid`, logged to `<state>/reaper.log`)
+  that sleeps until the earliest keep expiry, pulls outputs from expired holds (`--hold-keep`, default `6h`), deletes
+  the boxes, and exits once none remain.
 
-**Automatic reaping and backstop.** Whenever a `run`, `launch` or `reap` leaves paused or held boxes behind, it starts
-one detached background reaper (`supercomputer reap --until-empty`, locked by `<state>/reaper.pid`, logged to
-`<state>/reaper.log`) that sleeps until the earliest keep expiry, reaps, and exits once none remain. A held box whose
-batch has ended and that stays paused past `--hold-keep` (default `6h`) has its outputs pulled into the batch's recorded
-`--out` directory first (no job re-run; kept if any pull fails), then is unheld and deleted. As a server-side backstop
-that survives this machine going away, every box is created with `--delete-after 24h`, and the pool never resumes or
-places a job on a box whose remaining lifetime is shorter than that job's timeout plus a 10-minute margin.
+**Sync & optional GCS bucket.**
+- Out of the box, workspace trees and job outputs sync over `gcloud compute scp` (SSH/IAP) with zero extra setup.
+- Pass `--gcs-bucket my-bucket` (or set `[gcp] bucket = "my-bucket"` / `SUPERCOMPUTER_GCP_BUCKET`) to cache
+  content-addressed repo trees in `gs://my-bucket/sc/trees/<hash>.tgz` and pull them over Google's internal network,
+  falling back transparently to SCP if unavailable.
 
-**The repo's image.** `supercomputer image build` runs `[instabox] setup` on a fresh box and saves a snapshot named
-by the script's hash; put it in `supercomputer.toml`:
+**The repo's image and `supercomputer.toml`.** `supercomputer image build` runs `setup` on a fresh VM and saves a
+custom GCE image (or Instabox snapshot) named by the script's hash:
 
 ```toml
 name = "repo"
+# provider = "gcp"                     # default when gcloud is configured; or "instabox"
+
 [run]
 pre = "export X=1; "                   # before every job's cmd
-[instabox]
+
+[gcp]
+# project = "..."                      # omit to resolve from env / gcloud config
+zone = "us-central1-a"
+machine_family = "e2"                  # e2, n2, n2d, c3
+spot = false                           # true for Spot VMs
+iap = "auto"                           # "auto", true, false
+auto_stop = "15m"
+# bucket = "my-sc-cache-bucket"        # optional GCS bucket for tree sync
 setup = "supercomputer/setup.sh"
-snapshot = "sc-repo-0123456789ab"
+# image = "sc-repo-0123456789ab"       # custom GCE image from `supercomputer image build`
 size = "large"
 path = ["~/.bun/bin"]
 env = { A = "1" }
 ignore = ["runs/**"]
-[instabox.images.bench]                # "image": "bench": the repo's image plus this setup and data
-setup = "supercomputer/bench.sh"       # (`supercomputer image build bench`; then its snapshot = "..." here)
-data = { "/bench" = "data/bench", "/data/models.jsonl" = "runs/models.jsonl" }   # box path = file or folder in the repo
+
+[gcp.images.bench]                     # "image": "bench": built on the repo's image
+setup = "supercomputer/bench.sh"
+data = { "/bench" = "data/bench" }
+
 [[cache]]                              # build outputs kept on each box between jobs and batches
 name = "olean"
 dir = "lean"
@@ -84,8 +110,5 @@ outputs = "{m}.olean"
 salt = "leanprover/lean4:v4.34.0"
 ```
 
-**What it decides is proven, and is what runs.** `src/batch.ts` is the batch as a gdp-wired rule (jobs and boxes,
-every act a request); the runner steps its compiled machine and acts only on what it accepts. Its laws (at most
-`--max-boxes` live, no box past its vCPUs or memory, attempts within their budget, a group's members on different
-boxes, an answer never taken back, a box closed only with nothing on it, a pass only with every job answered 0) are
-proven from every state they allow (`bun run laws`).
+**What it decides is proven, and is what runs.** `src/batch.ts` is the batch as a gdp-wired rule; `src/pool.ts`,
+`src/size.ts`, and `src/idle.ts` are proven gdp-wired decisions (`bun run laws`).
