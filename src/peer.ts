@@ -89,7 +89,7 @@ export async function claimBox(ledger: Ledger, head: string, shared: Shared, sta
     if (j.st !== 'queued') continue
     if (sim.boxes().some(([b]) => sim.step({op: 'start', job: i, box: b}))) continue
     const job = shared.jobs[i]!
-    const size = planSize(job, shared.cfg, shared.locked ?? {}, shared.limits.timing)
+    const size = planSize(job, shared.cfg, shared.locked ?? {}, shared.limits.timing, shared.provider ?? shared.cfg.provider)
     const slot = Object.keys(state.boxes).length
     const rec: BoxRec = {name: `sc-${shared.owner}-${Math.random().toString(36).slice(2, 10)}`, at: Date.now(), size, image: job.image, by}
     const open: Req = {op: 'open', box: slot, cpu: size.vcpus, mem: size.memMiB - SYSTEM_MIB, kind: shared.kinds.indexOf(kindOf(job)) + 1}
@@ -431,7 +431,7 @@ export async function peer(spec: string, me: {slot: number; name: string}, o: Pe
         // runs one job in its life)
         const i = queued[0]!
         const job = shared.jobs[i]!
-        const size = planSize(job, shared.cfg, shared.locked ?? {}, shared.limits.timing)
+        const size = planSize(job, shared.cfg, shared.locked ?? {}, shared.limits.timing, shared.provider ?? shared.cfg.provider)
         const rec: BoxRec = {name: `sc-${shared.owner}-${Math.random().toString(36).slice(2, 10)}`, at: Date.now(), size, image: job.image, by: me.name}
         const own = state.boxes[me.slot]!
         const took = await propose(ledger, head, shared, state, [{op: 'replace', box: me.slot, cpu: size.vcpus, mem: size.memMiB - SYSTEM_MIB, kind: shared.kinds.indexOf(kindOf(job)) + 1}], (st) => (st.boxes[me.slot] = rec))

@@ -58,13 +58,16 @@ attempts. `batch.json` remembers the provider and GCP project/zone so `batch fet
 - On GCE, every VM is tagged with `managed-by=supercomputer`, `sc=1`, `sc-owner`, `sc-pool`, `sc-auto-stop`, `sc-ttl`,
   `sc-delete-at`, created with `--boot-disk-auto-delete` (deleted with `--delete-disks=all`, zero orphan disks),
   protected by an in-VM idle auto-stop watchdog (`--auto-stop`, default `15m`) that powers the VM off cleanly when idle,
-  and bounded by GCE's server-side `--max-run-duration=24h --instance-termination-action=DELETE` backstop.
+  and bounded by GCE's server-side `--max-run-duration=4h --instance-termination-action=DELETE` backstop.
+- GCE sizing uses real 4 GiB/vCPU `*-standard-N` tiers (`2x8`, `4x16`, `8x32`, `16x64`, `32x128`) so an 8-vCPU / 16 GiB
+  job lands on `*-standard-8` instead of jumping to `*-standard-16`.
 - Stopped/paused boxes sit in the warm pool (disk-only cost) and resume in seconds on the next batch.
-- `supercomputer status` lists active and warm-pool boxes; `supercomputer reap --keep 30m` deletes stopped boxes past
-  their keep. Whenever `run`, `launch` or `reap` leaves stopped/paused or held boxes behind, it starts one detached
-  background reaper (`supercomputer reap --until-empty`, locked by `<state>/reaper.pid`, logged to `<state>/reaper.log`)
-  that sleeps until the earliest keep expiry, pulls outputs from expired holds (`--hold-keep`, default `6h`), deletes
-  the boxes, and exits once none remain.
+- `supercomputer status` lists active and warm-pool boxes; `supercomputer reap --keep 15m` deletes stopped boxes past
+  their keep AND sweeps stopped boxes of other owners whose hard `sc-delete-at` TTL has already elapsed (proven in
+  `src/pool.ts`: running or unexpired boxes of other owners are never touched). Whenever `run`, `launch` or `reap`
+  leaves stopped/paused or held boxes behind, it starts one detached background reaper (`supercomputer reap --until-empty`,
+  locked by `<state>/reaper.pid`, logged to `<state>/reaper.log`) that sleeps until the earliest keep expiry, pulls
+  outputs from expired holds (`--hold-keep`, default `2h`), deletes the boxes, and exits once none remain.
 
 **Sync & optional GCS bucket.**
 - Out of the box, workspace trees and job outputs sync over `gcloud compute scp` (SSH/IAP) with zero extra setup.
@@ -101,13 +104,17 @@ ignore = ["runs/**"]
 setup = "supercomputer/bench.sh"
 data = { "/bench" = "data/bench" }
 
-[[cache]]                              # build outputs kept on each box between jobs and batches
+[[cache]]                              # keyed file outputs kept on each box between jobs and batches
 name = "olean"
 dir = "lean"
 modules = ["A", "B"]
 inputs = "{m}.lean"
 outputs = "{m}.olean"
 salt = "leanprover/lean4:v4.34.0"
+
+[[cache]]                              # persistent per-box directory exported via env (e.g. incremental Cargo builds)
+name = "cargo"
+env = "CARGO_TARGET_DIR"
 ```
 
 **What it decides is proven, and is what runs.** `src/batch.ts` is the batch as a gdp-wired rule; `src/pool.ts`,

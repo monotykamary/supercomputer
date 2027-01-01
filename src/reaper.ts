@@ -9,7 +9,7 @@ import type {GcpConfig} from './config.ts'
 import {Engine, type Limits, type Req} from './engine.ts'
 import type {GcpProvider} from './gcp.ts'
 import type {Cache, Config, Job, Size} from './jobs.ts'
-import {decideLetGo, DEFAULT_HOLD_KEEP_S} from './pool.ts'
+import {decideLetGo, DEFAULT_HOLD_KEEP_S, shouldDeleteForeign} from './pool.ts'
 import type {Box, ComputeProvider, ProviderName} from './provider.ts'
 import {makeProvider} from './providers.ts'
 import type {Locked} from './size.ts'
@@ -400,12 +400,12 @@ export async function reapOnce(
   const holdKeep = o.holdKeep ?? DEFAULT_HOLD_KEEP_S
   const now = o.nowMs ?? Date.now()
   const failedPulls = o.failedPulls ?? new Map<string, number>()
-  const pool = await provider.list({sc: '1', sc_owner: me})
+  const pool = await provider.list({sc: '1'})
   const holding = heldMap(alive)
-  const presentIds = new Set(pool.map((b) => b.id))
+  const ownIds = new Set(pool.filter((b) => b.metadata?.sc_owner === me).map((b) => b.id))
   // Drop orphan hold files whose boxes are already gone from the provider (and whose batch is not live).
   for (const [id, entry] of holding) {
-    if (!presentIds.has(id) && !entry.live) {
+    if (!ownIds.has(id) && !entry.live) {
       unhold(id)
       holding.delete(id)
       failedPulls.delete(id)
@@ -414,7 +414,18 @@ export async function reapOnce(
   const surviving: Box[] = []
   let deleted = 0, pulled = 0, pullFailed = 0
   for (const b of pool) {
-    if (b.metadata?.sc_owner !== me || b.metadata?.sc_batch) continue
+    if (b.metadata?.sc_batch) continue
+    if (b.metadata?.sc_owner !== me) {
+      // Cross-owner expired-TTL sweep: reap another owner's box ONLY if it is stopped/suspended AND past deleteAt.
+      const delAt = b.deleteAt ? Date.parse(b.deleteAt) : Number.NaN
+      const expired = Number.isFinite(delAt) && delAt <= now
+      if (shouldDeleteForeign(false, b.state === 'suspended', expired)) {
+        await provider.remove(b.id)
+        log(`box ${b.name}: deleted expired box of owner ${b.metadata?.sc_owner ?? 'unknown'} (past TTL ${b.deleteAt})`)
+        deleted++
+      }
+      continue
+    }
     const h = holding.get(b.id)
     const isHeld = !!h
     const isLive = spare.has(b.id) || (h?.live ?? false)

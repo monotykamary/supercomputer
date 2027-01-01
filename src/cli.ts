@@ -3,7 +3,7 @@
 //   supercomputer run --jobs jobs.json --out runs/x [--provider gcp|instabox] [--gcp-project P] [--zone Z] [--spot] [--iap] [--gcs-bucket B] [--max-boxes 50] [--size large] [--timing] [--strict-once]
 //   supercomputer batch fetch runs/x   pick a batch up from runs/x/batch.json: fetch what finished, run the rest
 //   supercomputer status               active provider, warm pool and boxes running for this client
-//   supercomputer reap [--keep 30m] [--hold-keep 6h] [--until-empty]
+//   supercomputer reap [--keep 15m] [--hold-keep 2h] [--until-empty]
 //                                      delete paused/stopped boxes of the warm pool past their keep (and expired holds after pulling outputs)
 //   supercomputer image build [NAME]   build the repo's custom GCE image (or Instabox snapshot) from supercomputer.toml
 //   supercomputer doctor               check provider auth, project, APIs, SSH/IAP and GCS bucket readiness
@@ -36,7 +36,7 @@ const USAGE = [
   '  launch --jobs FILE --ledger OWNER/REPO [options]    launch a controller-less batch',
   '  batch fetch DIR | --ledger OWNER/REPO#BATCH --out D resume/fetch an existing batch',
   '  status [--all] [provider options]                   show warm pool and running boxes',
-  '  reap [--keep 30m] [--hold-keep 6h] [--until-empty]  reap expired paused/held boxes',
+  '  reap [--keep 15m] [--hold-keep 2h] [--until-empty]  reap expired paused/held boxes',
   '  image build [NAME] [provider options]               build custom GCE image or Instabox snapshot',
   '  doctor [provider options]                           verify provider auth, APIs, and transport',
   '  setup [options]                                     inspect or write user config',
@@ -86,8 +86,8 @@ async function digest(p: string): Promise<string> {
 
 const loop = {
   poll: {type: 'string', default: '5s'},
-  keep: {type: 'string', default: '30m'},
-  'hold-keep': {type: 'string', default: '6h'},
+  keep: {type: 'string', default: '15m'},
+  'hold-keep': {type: 'string', default: '2h'},
 } as const
 
 const providerOpts = {

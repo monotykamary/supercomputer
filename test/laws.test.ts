@@ -4,7 +4,7 @@ import {expect, test} from 'bun:test'
 import {crossCheckDecision, proveDecision, proveSteps} from 'gdp-wired'
 import {decideIdle, idleLaws} from '../src/idle.ts'
 import {boxSizeLaws} from '../src/size.ts'
-import {decideLetGo, fitsLifetimeLaws, hasEnoughLifetime, LET_GO_BUGS, letGoLaws, letGoLawsOf, makeLetGo} from '../src/pool.ts'
+import {decideLetGo, fitsLifetimeLaws, hasEnoughLifetime, LET_GO_BUGS, letGoForeignLaws, letGoLaws, letGoLawsOf, makeLetGo, shouldDeleteForeign} from '../src/pool.ts'
 import {batch, type Bug, BUGS, laws, lawsOf, makeBatch, stepLaws, stepLawsOf} from '../src/batch.ts'
 
 test('every law of the batch is proven from every state the laws allow', () => {
@@ -97,6 +97,20 @@ test("the box lifetime runner rejects boxes near delete-after and allows fresh o
   expect(hasEnoughLifetime(new Date(now + 4199_000).toISOString(), 3600, now, 600)).toBe(false)
   expect(hasEnoughLifetime(new Date(now + 4200_000).toISOString(), 3600, now, 600)).toBe(true)
   expect(hasEnoughLifetime(new Date(now - 10_000).toISOString(), 60, now, 600)).toBe(false)
+})
+
+for (const law of letGoForeignLaws)
+  test(`the cross-owner TTL sweep decision: ${law.name}`, () => {
+    const v = proveDecision(law)
+    expect({proven: v.proven, checked: v.checked}).toEqual({proven: true, checked: true})
+    expect(crossCheckDecision(law).failure).toBeUndefined()
+  })
+
+test('cross-owner TTL sweep deletes only suspended expired boxes of other owners', () => {
+  expect(shouldDeleteForeign(false, true, true)).toBe(true)
+  expect(shouldDeleteForeign(false, false, true)).toBe(false)
+  expect(shouldDeleteForeign(false, true, false)).toBe(false)
+  expect(shouldDeleteForeign(true, true, true)).toBe(false)
 })
 
 

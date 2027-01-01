@@ -51,3 +51,14 @@ test("a named image's lock is its own; GPU jobs are not sized here", () => {
   expect(planSize(j!, c, {chc: {vcpus: 4, memMiB: 8192}}, false)).toEqual({vcpus: 4, memMiB: 8192, holds: true})
   expect(() => refuseUnfit([g!], c, {}, false)).not.toThrow()
 })
+
+test('GCP sizes use 4 GiB/vCPU so 8 vCPU / 16 GiB fits on 8x32 instead of bumping to 16x64', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sc-gcp-size-'))
+  writeFileSync(join(dir, 'supercomputer.toml'), 'name = "t"\nprovider = "gcp"\n[gcp]\nsize = "large"\n[[cache]]\nname = "cargo"\nenv = "CARGO_TARGET_DIR"\n')
+  const c = readConfig(dir, 'gcp')
+  expect(c.size).toEqual({vcpus: 8, memMiB: 32768})
+  expect(c.caches).toEqual([{name: 'cargo', dir: '', inputs: [], outputs: [], salt: '', env: 'CARGO_TARGET_DIR'}])
+  const [j8, j4] = jobs([{name: 'j8', cmd: 'x', cpu: 8, memory: 16384}, {name: 'j4', cmd: 'x', cpu: 4, memory: 8192}])
+  expect(planSize(j8!, c, {}, false, 'gcp')).toEqual({vcpus: 8, memMiB: 32768, holds: true})
+  expect(planSize(j4!, c, {}, true, 'gcp')).toEqual({vcpus: 4, memMiB: 16384, holds: true})
+})

@@ -29,20 +29,36 @@ export const SIZES: Size[] = [
   {vcpus: 16, memMiB: 32768},
   {vcpus: 32, memMiB: 65536},
 ]
+// GCE standard tiers (4 GiB/vCPU: e2/n2/n2d/c2d/c3-standard-N).
+export const GCP_SIZES: Size[] = [
+  {vcpus: 2, memMiB: 8192},
+  {vcpus: 4, memMiB: 16384},
+  {vcpus: 8, memMiB: 32768},
+  {vcpus: 16, memMiB: 65536},
+  {vcpus: 32, memMiB: 131072},
+]
+export const sizeTable = (provider?: ProviderName): Size[] => (provider === 'gcp' ? GCP_SIZES : SIZES)
 const VM_TYPES: Record<string, Size> = {small: SIZES[0]!, default: SIZES[1]!, large: SIZES[2]!, xlarge: SIZES[3]!, '2xlarge': SIZES[4]!}
+const GCP_VM_TYPES: Record<string, Size> = {small: GCP_SIZES[0]!, default: GCP_SIZES[1]!, large: GCP_SIZES[2]!, xlarge: GCP_SIZES[3]!, '2xlarge': GCP_SIZES[4]!}
 
-export function sizeOf(name: string): Size {
+export function sizeOf(name: string, provider?: ProviderName): Size {
   const m = /^(\d+)x(\d+)$/.exec(name)
-  const s = m ? SIZES.find((s) => s.vcpus === Number(m[1]) && s.memMiB === Number(m[2]) * 1024) : VM_TYPES[name]
-  if (!s) throw new Error(`unknown size ${name}: one of ${Object.keys(VM_TYPES).join(', ')} or ${SIZES.map((s) => `${s.vcpus}x${s.memMiB / 1024}`).join(', ')}`)
+  const table = sizeTable(provider)
+  const named = provider === 'gcp' ? GCP_VM_TYPES : VM_TYPES
+  const s = m
+    ? table.find((x) => x.vcpus === Number(m[1]) && x.memMiB === Number(m[2]) * 1024) ??
+      SIZES.find((x) => x.vcpus === Number(m[1]) && x.memMiB === Number(m[2]) * 1024)
+    : named[name]
+  if (!s) throw new Error(`unknown size ${name}: one of ${Object.keys(VM_TYPES).join(', ')} or ${table.map((x) => `${x.vcpus}x${x.memMiB / 1024}`).join(', ')}`)
   return s
 }
 
 // The smallest size that holds the job (a few hundred MiB of the box's memory left to the system).
-export function fits(job: Job): Size {
+export function fits(job: Job, provider?: ProviderName): Size {
   if (job.size) return job.size
-  const s = SIZES.find((s) => s.vcpus >= Math.ceil(job.cpu) && s.memMiB - 512 >= job.memory)
-  if (!s) throw new Error(`${job.name}: no instabox size holds ${job.cpu} vCPUs and ${job.memory} MiB (largest 32 x 64 GiB)`)
+  const table = sizeTable(provider)
+  const s = table.find((s) => s.vcpus >= Math.ceil(job.cpu) && s.memMiB - 512 >= job.memory)
+  if (!s) throw new Error(`${job.name}: no ${provider === 'gcp' ? 'gcp' : 'instabox'} size holds ${job.cpu} vCPUs and ${job.memory} MiB`)
   return s
 }
 
@@ -84,9 +100,9 @@ export function readJobs(file: string): Job[] {
 // and saves the snapshot.
 export type Image = {snapshot?: string; template: string; path: string[]; env: Record<string, string>; setup?: string; data: Record<string, string>; ownTemplate?: boolean}
 
-// Build outputs kept on each box between jobs and batches (a Lean library's .olean files): a job finds `outputs` in
-// `dir` already there when the cache's key (its salt and every input) matches, and what it built is kept for the next.
-export type Cache = {name: string; dir: string; inputs: string[]; outputs: string[]; salt: string}
+// Build outputs kept on each box between jobs and batches: either a keyed file cache (e.g. a Lean library's .olean
+// files, restored when inputs+salt match) or a persistent per-box directory exported via `env` (e.g. CARGO_TARGET_DIR).
+export type Cache = {name: string; dir: string; inputs: string[]; outputs: string[]; salt: string; env?: string}
 
 export type Config = {
   name?: string
@@ -190,9 +206,15 @@ export function readConfig(root: string, providerHint?: ProviderName): Config {
     }
   }
   const caches = ((t.cache ?? []) as Record<string, any>[]).map((c): Cache => {
+    if (c.env !== undefined) {
+      const envName = String(c.env).trim()
+      if (!c.name || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(envName))
+        throw new Error(`${f}: an env [[cache]] needs name and a valid env variable name`)
+      return {name: String(c.name), dir: '', inputs: [], outputs: [], salt: String(c.salt ?? ''), env: envName}
+    }
     const mods: string[] = c.modules ?? ['']
     const each = (p: string | string[] | undefined) => [p ?? []].flat().flatMap((x) => mods.map((m) => String(x).replaceAll('{m}', m)))
-    if (!c.name || !c.dir || !c.inputs || !c.outputs) throw new Error(`${f}: a [[cache]] needs name, dir, inputs and outputs`)
+    if (!c.name || !c.dir || !c.inputs || !c.outputs) throw new Error(`${f}: a [[cache]] needs name, dir, inputs and outputs (or name and env)`)
     return {name: String(c.name), dir: String(c.dir), inputs: each(c.inputs), outputs: each(c.outputs), salt: String(c.salt ?? '')}
   })
   const sizeVal = sec.size ?? fallback.size
@@ -200,7 +222,7 @@ export function readConfig(root: string, providerHint?: ProviderName): Config {
     name: t.name,
     ignore: sec.ignore ?? fallback.ignore ?? [],
     pre: t.run?.pre ?? '',
-    size: sizeVal ? sizeOf(String(sizeVal)) : undefined,
+    size: sizeVal ? sizeOf(String(sizeVal), useGcp ? 'gcp' : 'instabox') : undefined,
     setup: sec.setup ?? fallback.setup,
     image,
     images,

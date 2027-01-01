@@ -226,7 +226,7 @@ test('supercomputer.toml supports [gcp] and [gcp.images.*] while keeping [instab
     autoStop: '10m',
     bucket: 'gs://my-cache-bkt/',
   })
-  expect(cfg.size).toEqual({vcpus: 8, memMiB: 16384})
+  expect(cfg.size).toEqual({vcpus: 8, memMiB: 32768})
   expect(cfg.image.snapshot).toBe('sc-demo-img')
   expect(cfg.images['gpu-worker']).toMatchObject({
     setup: 'sc/gpu.sh',
@@ -387,11 +387,36 @@ test('reaper cleans up expired stopped GCE VMs, expired-TTL running VMs, and for
   )
   writeFileSync(ttlPath, JSON.stringify(ttlInst))
 
+  // Foreign owner: expired + stopped -> deleted; unexpired stopped -> kept; expired running -> kept
+  await p.create({name: 'sc-foreign-expired-stopped', vcpus: 2, memMiB: 4096, meta: {sc: '1', sc_owner: 'deadbeef'}})
+  await p.suspend('sc-foreign-expired-stopped')
+  const f1Path = join(dir, 'vm', 'sc-foreign-expired-stopped', 'instance.json')
+  const f1 = JSON.parse(readFileSync(f1Path, 'utf8'))
+  f1.metadata.items = f1.metadata.items.map((x: {key: string; value: string}) =>
+    x.key === 'sc-delete-at' ? {key: x.key, value: new Date(Date.now() - 60_000).toISOString()} : x,
+  )
+  writeFileSync(f1Path, JSON.stringify(f1))
+
+  await p.create({name: 'sc-foreign-fresh-stopped', vcpus: 2, memMiB: 4096, meta: {sc: '1', sc_owner: 'deadbeef'}})
+  await p.suspend('sc-foreign-fresh-stopped')
+
+  await p.create({name: 'sc-foreign-expired-running', vcpus: 2, memMiB: 4096, meta: {sc: '1', sc_owner: 'deadbeef'}})
+  const f3Path = join(dir, 'vm', 'sc-foreign-expired-running', 'instance.json')
+  const f3 = JSON.parse(readFileSync(f3Path, 'utf8'))
+  f3.metadata.items = f3.metadata.items.map((x: {key: string; value: string}) =>
+    x.key === 'sc-delete-at' ? {key: x.key, value: new Date(Date.now() - 60_000).toISOString()} : x,
+  )
+  writeFileSync(f3Path, JSON.stringify(f3))
+
   const logs: string[] = []
   const report = await reapOnce(1800, (s) => logs.push(s), new Set(), {provider: p})
-  expect(report.deleted).toBe(2)
+  expect(report.deleted).toBe(3)
   expect(report.remainingPaused).toBe(1)
   expect((await p.list({sc: '1', sc_owner: me})).map((b) => b.name)).toEqual(['sc-fresh-stopped'])
+  expect((await p.list({sc: '1', sc_owner: 'deadbeef'})).map((b) => b.name).sort()).toEqual([
+    'sc-foreign-expired-running',
+    'sc-foreign-fresh-stopped',
+  ])
 
   // Background reaper spawn command carries --provider gcp --gcp-project --zone
   const spawns: string[][] = []

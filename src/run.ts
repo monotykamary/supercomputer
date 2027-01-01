@@ -95,7 +95,7 @@ export function newBatch(
     if (img?.setup && !img.snapshot) throw new Error(`${j.name}: image ${j.image} has no snapshot yet: \`supercomputer image build ${j.image}\`, then set its image/snapshot in supercomputer.toml`)
   }
   // (a job no box can hold, its image's locked size or any size available: refused now, never lost later)
-  refuseUnfit(jobs, cfg, locked, limits.timing)
+  refuseUnfit(jobs, cfg, locked, limits.timing, meta?.provider ?? cfg.provider)
   const id = `${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}-${Math.random().toString(36).slice(2, 8)}`
   if (limits.strictOnce) limits = {...limits, maxAttempts: 1}
   const groups = [...new Set(jobs.flatMap((j) => (j.group ? [j.group] : [])))]
@@ -204,7 +204,7 @@ export async function run(batch: Batch, tree: Tree | undefined, o: Options): Pro
     const job = jobs[i]!
     // (a GPU box's size is the GPU type's, not one asked for)
     const gpu = job.gpu ? await gpuBox(job) : undefined
-    const size: Size = gpu ?? planSize(job, batch.cfg, batch.locked ?? {}, timing)
+    const size: Size = gpu ?? planSize(job, batch.cfg, batch.locked ?? {}, timing, batch.provider ?? provider.name)
     const slot = batch.nextSlot
     if (!ask({op: 'open', box: slot, cpu: size.vcpus, mem: size.memMiB - SYSTEM_MIB, kind: batch.kinds.indexOf(kindOf(job)) + 1})) return undefined
     batch.nextSlot++
@@ -457,9 +457,16 @@ export function jobScript(batch: Pick<Batch, 'id' | 'tree' | 'cfg' | 'caches'>, 
   const img = job.image ? batch.cfg.images[job.image]! : batch.cfg.image
   const path = img.path.map((p) => p.replace(/^~/, '$HOME')).join(':')
   const env = Object.entries({...img.env, ...job.env}).map(([k, v]) => `export ${k}=${q(String(v))}`).join('\n')
-  // Each cache: its outputs copied into the tree when the box has them for this key; kept after the job when it
-  // built all of them and the box has none yet.
+  // Each cache: either an env-exported persistent per-box directory (e.g. CARGO_TARGET_DIR) or keyed file outputs
+  // copied into the tree when the box has them for this key and kept after the job when built.
   const caches = batch.caches.map((c) => {
+    if (c.env) {
+      const C = `"$HOME/sc/cache/${c.name}"`
+      return {
+        seed: `mkdir -p ${C} && export ${c.env}=${C}`,
+        keep: '',
+      }
+    }
     const C = `"$HOME/sc/cache/${c.name}/${c.key}"`, D = `"$J/tree"/${q(c.dir)}`
     const outs = c.outputs.map(q).join(' ')
     return {

@@ -24,7 +24,7 @@ import {
   type Snapshot,
 } from './provider.ts'
 
-export const DEFAULT_DELETE_AFTER = '24h'
+export const DEFAULT_DELETE_AFTER = '4h'
 
 const q = (s: string) => `'${s.replaceAll("'", `'\\''`)}'`
 

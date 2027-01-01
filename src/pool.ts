@@ -7,8 +7,8 @@
 //     lifetime covers the job's timeout plus a margin.
 import {bool, fun, nat, no, yes} from 'gdp-wired'
 
-export const DEFAULT_KEEP_S = 30 * 60
-export const DEFAULT_HOLD_KEEP_S = 6 * 3600
+export const DEFAULT_KEEP_S = 15 * 60
+export const DEFAULT_HOLD_KEEP_S = 2 * 3600
 export const LIFETIME_MARGIN_S = 10 * 60
 
 export const LET_GO_BUGS = [
@@ -88,4 +88,22 @@ export function hasEnoughLifetime(deleteAt: string | null | undefined, timeout: 
   if (!Number.isFinite(at)) return true
   const remaining = Math.max(0, Math.floor((at - nowMs) / 1000))
   return lifetimeRunner({remaining, timeout: Math.max(0, Math.ceil(timeout))}, {margin}).ok === true
+}
+
+// Cross-owner expired-TTL sweep: another owner's box is deleted ONLY when it is already suspended/stopped AND its
+// server-side deleteAt deadline has elapsed; never touch a running or unexpired box of another owner.
+export const letGoForeign = fun('let another owner expired paused box go')
+  .inputs({sameOwner: bool, suspended: bool, expired: bool})
+  .returns(({sameOwner, suspended, expired}) => ({go: sameOwner.not().and(suspended, expired)}))
+
+export const letGoForeignLaws = [
+  letGoForeign.law('a running box of another owner is never deleted', (i, o) => [i.suspended.not(), o.go], () => no),
+  letGoForeign.law('an unexpired box of another owner is never deleted', (i, o) => [i.expired.not(), o.go], () => no),
+  letGoForeign.law('an expired suspended box of another owner is deleted', (i) => [i.sameOwner.not(), i.suspended, i.expired], (o) => o.go),
+  letGoForeign.law('same-owner boxes are handled by letGo, never letGoForeign', (i, o) => [i.sameOwner, o.go], () => no),
+]
+
+const foreignRunner = letGoForeign.compiled()
+export function shouldDeleteForeign(sameOwner: boolean, suspended: boolean, expired: boolean): boolean {
+  return (foreignRunner({sameOwner, suspended, expired}, {}) as {go: boolean}).go === true
 }
